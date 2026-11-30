@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this paper, its code or its tables, please cite the working paper as below."
+type: software
+title: "Chronic Obstructive Pulmonary Disease in National Health Insurance, 2015-2024"
+version: "1"
+date-released: 2026-11-29
+url: "https://arcinstitute.or.id/working-papers/22/"
+repository-code: "https://github.com/arc-idn/wp-022-copd"
+license:
+  - CC-BY-4.0
+  - MIT
+authors:
+  - name: "ARC Research Center, Non-Communicable Diseases"
+abstract: "Chronic obstructive pulmonary disease (COPD) is a leading chronic respiratory disease worldwide, with tobacco smoking as the main risk factor (Adeloye et al., 2022; Safiri et al., 2022). Little is known from JKN claims about how many patients with COPD the scheme serves, how the patients move between primary care and hospital, how often the patients are admitted, readmitted or die in hospital, what the care costs and whether the care reaches every membership segment and province. The study described patients with COPD served by JKN from 2015 to 2024."
+keywords:
+  - "JKN Services"
+  - "COPD"
+  - "exacerbation"
+  - "respiratory"
+  - "JKN"
+  - "utilisation"
+preferred-citation:
+  type: report
+  title: "Chronic Obstructive Pulmonary Disease in National Health Insurance, 2015-2024"
+  authors:
+    - name: "ARC Research Center, Non-Communicable Diseases"
+  institution:
+    name: "ARC Institute"
+  collection-title: "ARC Working Papers"
+  number: "22"
+  volume: 1
+  issue: "2"
+  version: "1"
+  year: 2026
+  month: 11
+  date-published: 2026-11-29
+  url: "https://arcinstitute.or.id/working-papers/22/"
+  license: CC-BY-4.0

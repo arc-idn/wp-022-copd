@@ -1,0 +1,496 @@
+# Appendix {.unnumbered}
+
+## A.1 Corrections of this edition {.unnumbered #sec-app-corrections}
+
+The numbers of every table of the earlier edition are unchanged, and the statements and labels in @tbl-corrections are corrected. The table gives each item in the earlier edition and in this edition. Two earlier labels of exhibits change in the companion tables, because the label of the admissions changed (item 1).
+
+```{r}
+#| label: tbl-corrections
+#| tbl-cap: "Statements and labels that changed in this edition against the earlier edition"
+# Table of the corrections, earlier edition to this edition. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Item = c("1. Name of the admissions", "2. Comparison of deaths by type of admission", "3. Text on the sex of the patients", "4. Text on the age of the patients",
+           "5. Unit of the length of stay", "6. Statements on the rate by island, province and segment", "7. Name of the patients first recorded in a year",
+           "8. Statement on the diagnosis of COPD in Indonesia", "9. Statement on the share of COPD due to smoking", "10. Statement on tobacco control",
+           "11. Statement on the dominance of admissions in spending", "12. Statement on the exclusion of asthma", "13. Labels in Indonesian", "14. Numbering of the tables"),
+  `Earlier edition` = c("Exacerbation admissions (ACSC, preventable)",
+                        "Deaths by admission type, exacerbation against other admissions",
+                        "Male predominance consistent with higher smoking burden",
+                        "COPD is concentrated in older ages, consistent with cumulative exposure burden",
+                        "The bar labels of the figure read hours",
+                        "Served rate per 100,000 members by island, province and segment",
+                        "Served COPD incidence (new) per year",
+                        "COPD is highly under-diagnosed in Indonesia (the majority have never undergone spirometry)",
+                        "Tobacco smoking accounts for about 70 to 80% of COPD cases",
+                        "Tobacco control is the most impactful upstream intervention",
+                        "Inpatient dominates cost",
+                        "Asthma (J45-J46) is excluded because it is a separate unit of analysis",
+                        "The heading of two table columns and the axis of one figure were in Indonesian",
+                        "Two tables were numbered Table 1"),
+  `This edition` = c(paste0("Admissions with a COPD code; every admission with a COPD code in any diagnosis field is counted (", N$n_adm$text, " admissions), so the count is a proxy for a worsening of the disease and an upper bound; the labels in the tables of the types of claim and of admission change, and the numbers do not"),
+                     paste0("One group of ", N$n_adm$text, " admissions with ", N$cfr_all$text, " deaths; the code of the earlier editions flags every admission as an exacerbation, so a second group does not exist"),
+                     paste0("Men are ", N$male$text, " of the patients against ", N$mem_male$text, " of the members; the male predominance is far weaker than the male predominance of smoking"),
+                     paste0("Adults aged 55 years or more are ", N$age55$text, " of the patients against ", N$mem55$text, " of the members, and persons below 40 years are ", N$age_u40$text, "; the description replaces the reason"),
+                     "The unit is days, as the axis says",
+                     "A cumulative rate of the patients of ten years against the membership file; the annual rate is shown separately with the members of each year",
+                     "Patients first recorded in the claims; the count is not the incidence of the disease",
+                     paste0("Global studies found under- and overdiagnosis [@diab2018]; in the sample, ", N$spiro_pct$text, " of the hospital patients had a pulmonary function test claim"),
+                     paste0("Smoking accounted for ", N$gbd_smoking$text, " of the healthy life years lost to COPD worldwide, and ", N$salvi_never$text, " of the patients have never smoked [@safiri2022; @salvi2009]"),
+                     "Stated as the direction of the evidence of the Global Burden of Disease study; the claims do not show which step would change the number of patients",
+                     paste0("Admissions carry ", N$adm_amt_share$text, " of the verified amount and are ", N$inp_visit_share$text, " of the hospital visits"),
+                     "Asthma codes are not used to find patients, so a patient with a COPD code and an asthma code is in the cohort; asthma is the fifth most frequent secondary diagnosis",
+                     "Ownership, estimated share of deaths and the axis of visits are in English",
+                     "The table of the cohort flow and the table of the characteristics of the patients have their own numbers"),
+  check.names = FALSE))
+```
+
+*Note.* The statements are text and labels, and no table has a changed number. *Source:* ARC analysis.
+
+## A.2 Where the exhibits of the earlier edition went {.unnumbered #sec-app-map}
+
+Every exhibit of the earlier edition appears in this edition, and @tbl-exhibit-map gives the place of each exhibit. The numbers behind each exhibit are in the folder of the companion tables and in the companion workbook.
+
+```{r}
+#| label: tbl-exhibit-map
+#| tbl-cap: "Exhibits of the earlier edition and where each is in this edition"
+# Table of the exhibits of the earlier edition and their place in this edition. Reads data/exhibit_map.csv; writes nothing.
+em <- read.csv("data/exhibit_map.csv", stringsAsFactors = FALSE)
+tab(data.frame(`Exhibit of the earlier edition` = paste0(ifelse(em$old_kind == "figure", "Figure: ", ""), em$old), `This edition` = paste0("@", em$new_label), check.names = FALSE))
+```
+
+*Note.* The framework figure and the tables of the research questions, hypotheses, sources, measures, assumptions, headline figures, results by hypothesis, data required, corrections, code map and revision history are new in this edition. *Source:* ARC analysis.
+
+
+## A.3 Detailed tables {.unnumbered #sec-app-tables}
+
+The detailed tables give the numbers behind the Results figures.
+
+```{r}
+#| label: tbl-prev-year
+#| tbl-cap: "Patients served per year. Unit: unique patients (sample and weighted) and patients per 100,000 JKN members."
+# Table: Served COPD prevalence per year.
+# Reads A$prev_year_total, A$served_rate_year (frozen bundle, loaded above).
+tt <- A$prev_year_total |> mutate(rate=A$served_rate_year$rate_per100k) |>
+  transmute(Year=yr, `Sample`=fmt(raw_pts), `Weighted`=fmt(wt_pts),
+            `Per 100k JKN members`=sprintf("%.0f",rate))
+gt(tt) |> gfmt()  
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-incidence
+#| tbl-cap: "Patients first recorded in the claims, by year. Unit: unique patients (sample and weighted)."
+# Table: Served new COPD incidence per year.
+# Reads A$incidence (frozen bundle, loaded above).
+tt <- A$incidence |> transmute(Year=yr, `Sample`=fmt(raw_new), `Weighted`=fmt(wt_new))
+gt(tt) |> gfmt()  
+```
+
+*Note.* A patient counts once, in the first year of a COPD claim. The 2016 count includes patients who were ill before 2016. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-prev-grp
+#| tbl-cap: "Patient-years by diagnostic group, 2015 to 2024. Unit: weighted patient-years."
+# Table: Total patient-years by diagnostic group.
+# Reads A$prev_year (frozen bundle, loaded above).
+tt <- A$prev_year |> group_by(grp) |> summarise(n_wt=sum(wt_pts), .groups="drop") |>
+  mutate(`Total weighted`=fmt(n_wt)) |> select(-n_wt) |> rename(`Group`=grp)
+gt(tt) |> gfmt()  
+```
+
+*Note.* Each year, a patient counts once in the patient's highest-ranking group for the year. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-geo-island
+#| tbl-cap: "Patients by island of residence. Unit: unique patients (sample and weighted) and per cent of the total."
+# Table: Distribution of COPD patients by island.
+# Reads A$geo_island (frozen bundle, loaded above).
+tt <- A$geo_island |> transmute(Island=island, Sample=fmt(raw_pts), Weighted=fmt(wt_pts),
+  Percent=sprintf("%.1f%%",pct))
+gt(tt) |> gfmt()  
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-geo-prov
+#| tbl-cap: "The 15 provinces with the most patients served. Unit: unique patients (sample and weighted) and per cent of the total."
+# Table: Top 15 provinces (served COPD patients).
+# Reads A$geo_prov (frozen bundle, loaded above).
+tt <- A$geo_prov |> filter(prov_name!="Unknown") |> head(15) |>
+  transmute(Province=prov_name, Island=island, Sample=fmt(raw_pts), Weighted=fmt(wt_pts),
+            Percent=sprintf("%.1f%%",pct))
+gt(tt) |> gfmt()  
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-sr-year
+#| tbl-cap: "Annual rate of patients served per 100,000 JKN members. Unit: weighted patients, members (millions) and rate per 100,000."
+# Table: Served rate per 100,000 JKN members.
+# Reads A$served_rate_year (frozen bundle, loaded above).
+tt <- A$served_rate_year |> transmute(Year=yr, `Served (weighted)`=fmt(wt_pts),
+  `JKN members (millions)`=sprintf("%.1f",jkn/1e6), `Per 100,000`=sprintf("%.0f",rate_per100k))
+gt(tt) |> gfmt()  
+```
+
+*Note.* Annual national JKN membership counts come from an earlier calculation of the same data. The report did not recompute the counts. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-age-dist
+#| tbl-cap: "Age distribution of the patients. Unit: unique patients (sample and weighted) and per cent."
+# Table: Age distribution of COPD patients.
+# Reads A$age_dist (frozen bundle, loaded above).
+tt <- A$age_dist |> transmute(`Age group`=age_kat, Sample=fmt(raw_pts), Weighted=fmt(wt_pts),
+  Percent=sprintf("%.1f%%",pct))
+gt(tt) |> gfmt()  
+```
+
+*Note.* Age is measured in the patient's first year in the sample. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-sex-dist
+#| tbl-cap: "Sex distribution of the patients. Unit: unique patients (sample and weighted) and per cent."
+# Table: Sex distribution of COPD patients.
+# Reads A$sex_dist (frozen bundle, loaded above).
+tt <- A$sex_dist |> transmute(`Sex`=sex_lab, Sample=fmt(raw_pts), Weighted=fmt(wt_pts),
+  Percent=sprintf("%.1f%%",pct))
+gt(tt) |> gfmt()  
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-age-sex
+#| tbl-cap: "Patients by age group and sex. Unit: weighted unique patients and per cent within the age group."
+# Table: Age x sex.
+# Reads A$age_sex (frozen bundle, loaded above).
+tt <- A$age_sex |> transmute(`Age`=age_kat, `Sex`=sex_lab, Weighted=fmt(wt_pts),
+  `Percent (within age)`=sprintf("%.1f%%",pct))
+gt(tt) |> gfmt()  
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-sev
+#| tbl-cap: "Severity of COPD by the INA-CBG tag. Unit: unique patients with a severity tag (sample and weighted) and per cent of the sample."
+# Table: COPD severity (INA-CBG proxy).
+# Reads A$cbg_sev_dist (frozen bundle, loaded above).
+tt <- A$cbg_sev_dist |> transmute(Severity=severity, Sample=fmt(raw_pts), Weighted=fmt(wt_pts),
+  Percent=sprintf("%.1f%%",pct))
+gt(tt) |> gfmt()  
+```
+
+*Note.* Only claims with a COPD package (mild, moderate or severe) carry the tag. The tag serves as an administrative proxy and provides no clinical classification. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-spiro
+#| tbl-cap: "Pulmonary function test claims per year. Unit: claims of the sample, weighted claims and unique patients of the sample."
+# Table: Pulmonary function test claims per year (proxy).
+# Reads A$spiro_year (frozen bundle, loaded above).
+tt <- A$spiro_year |> transmute(Year=yr, `Spirometry claims (sample)`=fmt(raw_spiro),
+  `Weighted`=fmt(wt_spiro), `Unique patients`=fmt(raw_pts))
+gt(tt) |> gfmt()  
+```
+
+*Note.* The INA-CBG package of the test serves as the proxy. Claims carry no test result. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-util
+#| tbl-cap: "Visits per year, by level of care. Unit: visits (sample and weighted)."
+# Table: Utilisation per level per year.
+# Reads A$util_year (frozen bundle, loaded above).
+tt <- A$util_year |> transmute(Year=yr, Level=level, Sample=fmt(raw_visits), Weighted=fmt(wt_visits))
+gt(tt) |> gfmt()  
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-exac-adm
+#| tbl-cap: "Admissions with a COPD code per year. Unit: admissions (sample and weighted), unique patients of the sample and admissions per patient."
+# Table: COPD exacerbation admissions per year (ACSC).
+# Reads A$exac_admit_year (frozen bundle, loaded above).
+tt <- A$exac_admit_year |> transmute(Year=yr, `Admissions (sample)`=fmt(raw_adm),
+  `Admissions (weighted)`=fmt(wt_adm), `Patients`=fmt(raw_pts), `Admissions/patient`=sprintf("%.2f",adm_per_pt))
+gt(tt) |> gfmt()  
+```
+
+*Note.* The count includes every admission with a COPD code in any diagnosis field. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-exac-prev
+#| tbl-cap: "Patients with at least one admission per year. Unit: unique patients (sample and weighted)."
+# Table: Patients with exacerbation admission per year.
+# Reads A$exac_prev_year (frozen bundle, loaded above).
+tt <- A$exac_prev_year |> transmute(Year=yr, Sample=fmt(raw_pts), Weighted=fmt(wt_pts))
+gt(tt) |> gfmt()  
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-setting
+#| tbl-cap: "Hospital visits, outpatient and inpatient. Unit: visits (sample and weighted), the ten years together."
+# Table: Outpatient vs inpatient (volume).
+# Reads A$setting_split (frozen bundle, loaded above).
+tt <- A$setting_split |> transmute(Setting=setting, Sample=fmt(raw), Weighted=fmt(wt))
+gt(tt) |> gfmt()  
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-los
+#| tbl-cap: "Length of stay in hospital, by diagnostic group. Unit: admissions and days."
+# Table: Length of stay by diagnostic group.
+# Reads A$los (frozen bundle, loaded above).
+tt <- A$los |> filter(!is.na(grp), n_inp>=30) |>
+  transmute(Group=grp, `Episode RI`=fmt(n_inp), `Mean LOS`=sprintf("%.1f",mean_los),
+            `Median`=sprintf("%.0f",median_los), `IQR`=sprintf("%.0f-%.0f",q1,q3))
+gt(tt) |> gfmt()  
+```
+
+*Note.* Groups with at least 30 admissions; stays of 0 to 365 days. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-los-class
+#| tbl-cap: "Length of stay in hospital, by class of hospital. Unit: admissions and days."
+# Table: Length of stay by hospital class.
+# Reads A$los_class (frozen bundle, loaded above).
+tt <- A$los_class |> filter(n_inp>=30) |>
+  transmute(`Hospital class`=kelas_rs, `Inpatient episodes`=fmt(n_inp), `Mean LOS`=sprintf("%.1f",mean_los),
+            `Median`=sprintf("%.0f",median_los))
+gt(tt) |> gfmt()  
+```
+
+*Note.* Classes with at least 30 admissions. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-owner
+#| tbl-cap: "Hospital visits by ownership of the facility. Unit: visits (sample and weighted), the ten years together."
+# Table: Facility ownership (FKRTL claims).
+# Reads A$ownership (frozen bundle, loaded above). Numbers shown are written to outputs/tables/15_kepemilikan_igd.csv.
+addXL("15_kepemilikan_igd", A$ownership)
+tt <- A$ownership |> transmute(Ownership=owner, Sample=fmt(raw), Weighted=fmt(wt))
+gt(tt) |> gfmt()  
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-readmit
+#| tbl-cap: "Readmission after an admission with a COPD code. Unit: admissions of the sample and per cent."
+# Table: Readmission post-COPD inpatient stay (overall).
+# Reads A$readmit (frozen bundle, loaded above). Numbers shown are written to outputs/tables/17_readmisi_overall.csv.
+tt <- data.frame(Indicator=c("Index admissions (sample)","30-day readmission","90-day readmission"),
+  Value=c(fmt(A$readmit$n_index), sprintf("%.1f%%",A$readmit$pct_30d), sprintf("%.1f%%",A$readmit$pct_90d)))
+addXL("17_readmisi_overall", tt)
+gt(tt) |> gfmt()  
+```
+
+*Note.* Because follow-up ends with the sample, the last year's share is a lower bound. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-cfr-age
+#| tbl-cap: "Deaths in hospital, by age. Unit: admissions of the sample, deaths and per cent."
+# Table: Inpatient CFR by age.
+# Reads A$cfr_age (frozen bundle, loaded above).
+tt <- A$cfr_age |> transmute(`Age group`=age_band, `Episode RI`=fmt(n_inp),
+  `Deaths`=fmt(n_death), `CFR`=sprintf("%.2f%%",cfr_pct))
+gt(tt) |> gfmt()  
+```
+
+*Note.* The count uses death recorded as the discharge status. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-cfr-year
+#| tbl-cap: "Deaths in hospital, by year. Unit: deaths of the sample, weighted deaths and per cent of the weighted admissions."
+# Table: COPD inpatient deaths per year.
+# Reads the objects defined in the chunks above.
+mi <- A$mort_inhosp
+ut <- A$util_year |> filter(lvl=="fkrtl_inp") |> transmute(yr, n_inp_wt=wt_visits)
+d <- mi |> left_join(ut, by="yr") |> mutate(cfr=round(100*wt_deaths/n_inp_wt,2))
+tt <- d |> transmute(Year=yr, `Inpatient deaths (sample)`=fmt(raw_deaths), `Weighted`=fmt(wt_deaths),
+  `Estimated CFR`=sprintf("%.2f%%",cfr))
+gt(tt) |> gfmt()  
+```
+
+*Note.* The estimated share is weighted deaths divided by weighted admissions in the same year. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-cfr-exac
+#| tbl-cap: "Deaths in hospital, by type of admission. Unit: admissions of the sample, deaths and per cent."
+# Table: CFR by admission type.
+# Reads A$cfr_exac (frozen bundle, loaded above). Numbers shown are written to outputs/tables/20_cfr_jenis_admisi.csv.
+tt <- A$cfr_exac |> transmute(`Admission type`=grp, `Episode RI`=fmt(n_inp), `Deaths`=fmt(n_death),
+  `CFR`=sprintf("%.2f%%",cfr_pct))
+addXL("20_cfr_jenis_admisi", A$cfr_exac)
+gt(tt) |> gfmt()  
+```
+
+*Note.* The table counts every admission with a COPD code under one type, so the table has one row. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-comorbid
+#| tbl-cap: "Conditions recorded in the hospital claims of the patients. Unit: unique patients of the sample and per cent of the hospital patients."
+# Table: Comorbidities in COPD patients (ICD-10).
+# Reads A$comorbid (frozen bundle, loaded above).
+tt <- A$comorbid |> transmute(Comorbidity=komorbid, `Patients (sample)`=fmt(n_pts),
+  Percent=sprintf("%.1f%%",pct))
+gt(tt) |> gfmt()  |>
+  gt::cols_label(Percent = "Percent of hospital patients")  
+```
+
+*Note.* Hospital patients supply both the diagnosis fields and the denominator for the shares. Patients seen only in primary care have no hospital diagnosis field and are outside the denominator. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-comorbid-count
+#| tbl-cap: "Number of the five conditions recorded for each hospital patient. Unit: unique patients of the sample and per cent."
+# Table: Distribution of number of comorbidities.
+# Reads A$comorbid_count (frozen bundle, loaded above).
+tt <- A$comorbid_count |> transmute(`Number of comorbidities`=n_komorbid, `Patients (sample)`=fmt(n_pts),
+  Percent=sprintf("%.1f%%",pct))
+gt(tt) |> gfmt()   
+```
+
+*Note.* The five conditions are hypertension, ischaemic heart disease, heart failure, diabetes and pneumonia. A missing diagnosis field counts as no diagnosis. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-top-sdx
+#| tbl-cap: "Secondary diagnoses most often recorded on the hospital claims of the patients, outside J40 to J44. Unit: claims of the sample."
+# Table: Top secondary diagnoses (ICD-10).
+# Reads A$top_sdx (frozen bundle, loaded above). Numbers shown are written to outputs/tables/23_top_sdx.csv.
+tt <- A$top_sdx |> mutate(n_claims=as.numeric(n_claims)) |>
+  transmute(`ICD-10 code`=code, `Name`=ifelse(is.na(name),"(not mapped)",name),
+            `Claims (sample)`=fmt(n_claims))
+addXL("23_top_sdx", A$top_sdx |> mutate(n_claims=as.numeric(n_claims)))
+gt(tt) |> gfmt()  
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-referral
+#| tbl-cap: "Type of the referring facility for admissions. Unit: admissions of the sample and per cent."
+# Table: Type of referring facility (COPD inpatient).
+# Reads A$referral_rate_year, A$referrer_type (frozen bundle, loaded above). Numbers shown are written to outputs/tables/24_rujukan_tahun.csv.
+addXL("24_rujukan_tahun", A$referral_rate_year)
+tt <- A$referrer_type |> head(8) |> transmute(`Referrer`=perujuk, `Claims (sample)`=fmt(raw),
+  Percent=sprintf("%.1f%%",pct))
+gt(tt) |> gfmt()  
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-cost-year
+#| tbl-cap: "Verified amount of hospital claims per year. Unit: claims of the sample, billion IDR (weighted) and IDR per claim."
+# Table: COPD cost per year (FKL48).
+# Reads A$cost_year (frozen bundle, loaded above).
+tt <- A$cost_year |> transmute(Year=yr, `Claims (sample)`=fmt(n_claims),
+  `Total (billion IDR)`=sprintf("%.1f",total_bil_idr), `Mean/claim (IDR)`=fmt(mean_cost),
+  `Median (IDR)`=fmt(median_cost))
+gt(tt) |> gfmt()  
+```
+
+*Note.* Nominal rupiah; the mean and the median per claim are not weighted. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-cost-setting
+#| tbl-cap: "Verified amount of hospital claims, by type of claim. Unit: claims of the sample, billion IDR (weighted) and IDR per claim."
+# Table: Cost by service category.
+# Reads A$cost_setting (frozen bundle, loaded above).
+tt <- A$cost_setting |> transmute(Category=kategori, `Claims (sample)`=fmt(n_claims),
+  `Total (billion IDR)`=sprintf("%.2f",total_bil_idr), `Mean/claim (IDR)`=fmt(mean_cost))
+gt(tt) |> gfmt()  
+```
+
+*Note.* Amounts cover all ten years in nominal rupiah. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-cbg-top
+#| tbl-cap: "The 15 INA-CBG packages with the highest verified amount. Unit: claims of the sample, billion IDR (weighted) and IDR per claim."
+# Table: Highest-cost INA-CBGs (COPD).
+# Reads A$cbg_top (frozen bundle, loaded above). Numbers shown are written to outputs/tables/28_cbg_top.csv.
+tt <- A$cbg_top |> head(15) |> transmute(`INA-CBG`=rc(str_to_title(cbg), display_map), `Claims`=fmt(n_claims),
+  `Total (billion IDR)`=sprintf("%.2f",total_bil_idr), `Mean (IDR)`=fmt(mean_cost))
+addXL("28_cbg_top", A$cbg_top)
+gt(tt) |> gfmt()  
+```
+
+*Note.* Amounts cover all ten years in nominal rupiah. Package names follow the payment classification. Packages listed by number have no English name. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-pareto
+#| tbl-cap: "Concentration of the verified amount among the costliest patients. Unit: per cent of the total verified amount."
+# Table: Cost concentration (Pareto).
+# Reads A$pareto (frozen bundle, loaded above).
+tt <- A$pareto |> transmute(`Top % of patients`=sprintf("%d%%",top_pct), `Cost share`=sprintf("%.1f%%",spend_share))
+gt(tt) |> gfmt()  
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-ses
+#| tbl-cap: "Cumulative rate of patients served, by membership segment. Unit: weighted patients of the ten years and patients per 1,000 members."
+# Table: Served rate per membership segment.
+# Reads A$ses_gradient (frozen bundle, loaded above).
+tt <- A$ses_gradient |> transmute(Segment=segmen, Category=pbi, `Served (weighted)`=fmt(copd_wt),
+  `Per 1,000 members`=sprintf("%.2f",rate_per1000))
+gt(tt) |> gfmt()  
+```
+
+*Note.* A cumulative rate against the membership file, not the rate of one year. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+```{r}
+#| label: tbl-risk-prov
+#| tbl-cap: "Current smoking among adults, by province, 2023. Unit: weighted per cent of adults aged 15 years or more and respondents of the sample."
+# Table: Smoking prevalence by province (SKI 2023).
+# Reads the objects defined in the chunks above. Numbers shown are written to outputs/tables/36_merokok_provinsi.csv.
+addXL("36_merokok_provinsi", r23$prov)
+tt <- r23$prov |> head(15) |> transmute(Province=prov, `Smoking prevalence`=sprintf("%.1f%%",prev),
+  `Sample`=fmt(n_raw))
+gt(tt) |> gfmt()  
+```
+
+*Note.* The table lists the 15 provinces with the highest prevalence and excludes provinces with fewer than 200 respondents. *Source:* Survei Kesehatan Indonesia 2023, harmonised source columns; adults aged 15 years or more, weighted.
+
+```{r}
+#| label: tbl-y2024
+#| tbl-cap: "Key indicators of the latest year, 2024. Unit: as stated in each row."
+# Table: Key COPD indicators for the latest year (2024).
+# Reads A$served_rate_year, A$y2024 (frozen bundle, loaded above). Numbers shown are written to outputs/tables/38_snapshot_2024.csv.
+y <- A$y2024
+p24 <- y$prev; ea <- y$exac_adm; c24 <- y$cost; cfr24 <- y$cfr; rd24 <- y$readmit; sp24 <- y$spiro
+sr24 <- A$served_rate_year |> filter(yr==2024)
+tt <- data.frame(
+  Indicator=c("Served COPD patients","Rate per 100k JKN members",
+              "Exacerbation admissions (ACSC)","In-hospital mortality (CFR)",
+              "30-day readmission","Pulmonary function test claims (spirometry)",
+              "Total cost (FKL48)"),
+  `2024 value`=c(
+    paste0(fmt(p24$wt_pts), " (national projection)"),
+    sprintf("%.0f per 100,000", sr24$rate_per100k),
+    paste0(fmt(ea$wt_adm), " (national projection)"),
+    sprintf("%.2f%%", cfr24$cfr_pct),
+    if(nrow(rd24)>0) sprintf("%.1f%%", rd24$pct_30d) else "-",
+    paste0(fmt(sp24$raw_spiro), " claims (sample)"),
+    sprintf("IDR %.1f billion", c24$total_bil_idr)),
+  check.names=FALSE)
+addXL("38_snapshot_2024", tt)
+gt(tt) |> gfmt()  
+```
+
+*Note.* The 2024 figures match the figures in the sections above. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members.
+
+
+## A.4 Inputs of the paper and the checks of the inputs {.unnumbered #sec-app-inputs}
+
+**The paper reads three files that the folder holds, and the paper checks each file when the file is read.** The aggregate tables of the engine are a frozen file, because the engine reads the BPJS Kesehatan sample in a database that the folder does not hold. The engine cleans the cases and aggregates the claims in the database, so the paper reproduces the presentation of the tables and cannot reproduce the case definition from RStudio. The file of the hospital claims of the patients (diagnosis fields only) gives the denominators and the conditions of the hospital patients, and the render stops unless the file holds `r N$n_fkrtl_pts$text` patients and returns the counts of the conditions of the aggregate file exactly from the rows. The source columns of the two surveys give the smoking tables, and the table of the earlier edition, kept in the folder as a frozen file, serves as a check: the national prevalence, the number of smokers, the provinces and the urban and rural prevalence return exactly, and the sex table was empty in the earlier edition because a column was read under a wrong name.
+
+**Nothing in the paper is carried as printed from an earlier edition.** Every table and figure is computed in the render from the three files. The aggregate file comes from an engine run of 21 June 2026, before the corrections of the denominators of the earlier edition, and the render applies the corrections to the tables of the comorbidity and of the lung function test in the code of the folder.

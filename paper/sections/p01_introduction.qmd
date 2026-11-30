@@ -1,0 +1,43 @@
+# Introduction {#sec-intro}
+
+## Chronic obstructive pulmonary disease and its burden {#sec-intro-burden}
+
+**Tobacco smoking is the main risk factor for chronic obstructive pulmonary disease (COPD), a common chronic lung disease.** In 2019, the Global Burden of Disease study counted `r N$gbd_cases$text` people living with COPD and `r N$gbd_deaths$text` deaths from COPD. In the same study, smoking accounted for `r N$gbd_smoking$text` of the healthy life years lost to COPD [@safiri2022]. A systematic review estimated that `r N$adeloye_prev$text` of adults aged 30 to 79 years had COPD in 2019, with `r N$adeloye_lmic$text` of cases among people in low-income and middle-income countries. The review identified male sex and current smoking as the strongest risk factors [@adeloye2022]. COPD has other causes besides smoking, and an estimated `r N$salvi_never$text` of patients with COPD have never smoked. Exposure to biomass fuel smoke, dust at work and air pollution also adds to the risk [@salvi2009].
+
+**Spirometry confirms COPD, and the disease is often missed or misdiagnosed.** The diagnosis rests on a forced breathing test showing airflow obstruction after a bronchodilator, with a ratio of forced expiratory volume in one second to forced vital capacity below 0.7 [@singh2025]. Community studies in several regions found that about `r N$diab_under$text` of COPD in the population goes undiagnosed, while `r N$diab_over$text` of the patients with a physician diagnosis of COPD do not meet the spirometry criteria for COPD [@diab2018]. A diagnosis in health insurance claims therefore identifies a patient who sought care and received a COPD code. The code does not always rest on a lung function test.
+
+**Patients with COPD also have other chronic diseases, and hospital admissions mark the course of COPD.** A cohort of `r N$divo_n$text` patients with COPD recorded `r N$divo_all$text` comorbidities, of which `r N$divo_pred$text` raised the risk of death [@divo2012]. A large study of Medicare claims in the United States found that `r N$shah_readm$text` of patients admitted for COPD were readmitted to hospital within 30 days. Respiratory disease explained only half of the readmissions [@shah2015].
+
+## The national insurance scheme and the claims recorded {#sec-intro-jkn}
+
+**The national insurance scheme, *Jaminan Kesehatan Nasional* (JKN), pays for COPD care in primary care and in hospital.** Indonesia pursues universal health coverage through JKN [@agustina2019]. BPJS Kesehatan administers JKN and releases claims from a sample of members for research [@fatimah2025]. The claims record each contact with a primary care facility (FKTP) and each outpatient visit and admission in a hospital (FKRTL), along with the diagnosis. Hospital claims also record the amount verified by BPJS Kesehatan. Primary care records carry no amount for a visit because primary care is paid by capitation. The membership file records each member's segment, residence and age. A BPJS Kesehatan regulation provides for COPD screening in members aged 40 years or more who are at risk. The regulation also provides for a referral-back programme (*Program Rujuk Balik*) that returns patients with a stable chronic disease from hospital to primary care [@bpjs2024].
+
+**Claims record only facility care for which a claim was filed.** Claims contain no record of smoking, lung function test results or the clinical stage of COPD. A claim carries the code of the diagnosis and the payment group of the hospital, the INA-CBG package, and the payment group names a lung function test when the test was claimed. A claims study therefore describes COPD among patients served by JKN. COPD in the wider population falls outside the scope of the claims analysis. Little is known from JKN claims about how many patients with COPD the scheme serves each year, how the patients move between primary care and hospital, how often the patients are admitted, readmitted or die in hospital, what the care costs and whether the care reaches every membership segment and province.
+
+## Research questions {#sec-rq}
+
+The paper asks eight research questions (@tbl-rq). The first describes the patients served and how the number of patients grows. The second covers the levels of care patients use and lung function testing. The third describes admissions, length of stay, readmission and deaths in hospital, and the fourth examines other conditions recorded in patients' hospital claims. The fifth describes the route to hospital and the distance from patients' homes to the facility, and the sixth covers hospital spending. The seventh examines equity across membership segments and provinces, and the eighth compares patients served with smoking in the community. The framework in @sec-framework explains what each question should show in claims and why.
+
+```{r}
+#| label: tbl-rq
+#| tbl-cap: "Research questions and the evidence used for each"
+# Table of the eight research questions with the section of the Results that answers each. Reads nothing; writes nothing.
+rq <- data.frame(
+  RQ = paste0("RQ", 1:8),
+  `Research question` = c(
+    "How many patients with COPD does JKN serve each year, how fast does the number grow, and who and where are the patients?",
+    "How do the patients use primary care and hospital care, and how often is lung function tested?",
+    "How often are the patients admitted to hospital, how long do the patients stay, how often are the patients readmitted, and how many die in hospital?",
+    "Which other conditions are recorded in the hospital claims of the patients, and how many conditions does each patient carry?",
+    "How do the patients reach the hospital, and how close to home are the patients treated?",
+    "How much does JKN spend on the hospital care of the patients, on what, and on whom?",
+    "Are the patients served equally across membership segments and provinces?",
+    "How does the pattern of patients served compare with smoking among adults in the community?"),
+  `Evidence in Chapter 5` = c("@sec-rq1", "@sec-rq2", "@sec-rq3", "@sec-rq4", "@sec-rq5", "@sec-rq6", "@sec-rq7", "@sec-rq8"),
+  check.names = FALSE)
+tab(rq)
+```
+
+*Note.* The analysis defines COPD using the codes J40 to J44 of the tenth revision of the International Classification of Diseases (ICD-10), covering bronchitis not specified as acute or chronic (J40), chronic bronchitis (J41 and J42), emphysema (J43) and other chronic obstructive pulmonary disease (J44), without asthma [@whoicd10]. *Source:* ARC analysis.
+
+Estimates for patients and visits in the regular sample are weighted to the national projection of JKN members, except for counts identified as being in the sample. The paper does not estimate COPD in the population of Indonesia.

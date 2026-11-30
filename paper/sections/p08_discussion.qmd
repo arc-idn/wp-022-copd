@@ -1,0 +1,65 @@
+# Discussion {#sec-discussion}
+
+## Principal findings {#sec-principal}
+
+**JKN serves a growing number of patients with COPD, most in hospital. Claims show a diagnosis that rarely rests on a lung function test, a heavy load of other chronic disease and hospital spending that rose after 2021. Claims cannot show how much COPD in the community goes undiagnosed.** From 2015 to 2024, the weighted number of patients served rose `r N$fold$text`-fold, and the rate per 100,000 members rose `r N$ratefold$text`-fold. Of the hospital patients, `r N$spiro_pct$text` had a pulmonary function test claim and `r N$ht$text` had recorded hypertension. The verified amount of hospital claims rose to IDR `r N$cost24$text` billion in 2024, and the costliest 10% of the patients accounted for `r N$par10$text` of the amount. The cumulative rate of patients served is `r N$seg_ratio$text` times higher among non-workers than in the subsidised segment of regional budgets. @tbl-hyp-results reports results by hypothesis.
+
+```{r}
+#| label: tbl-hyp-results
+#| tbl-cap: "Results by hypothesis"
+# Table of the results by hypothesis. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Hypothesis = paste0("H", 1:8),
+  Result = c(
+    paste0("Supported: the rate rose from ", N$rate15$text, " to ", N$rate24$text, " per 100,000 members, with a fall in 2020 and 2021; men are ", N$male$text, " of the patients against ", N$mem_male$text, " of the members, and adults aged 55 years or more are ", N$age55$text, " against ", N$mem55$text),
+    paste0("Supported: ", N$cov_fkrtl_only$text, " of the patients were seen in hospital only, and ", N$spiro_pct$text, " of the hospital patients had a pulmonary function test claim"),
+    paste0("Supported: admissions are ", N$inp_visit_share$text, " of the hospital visits and ", N$adm_amt_share$text, " of the amount; ", N$readm30$text, " of the admissions were followed by readmission within 30 days; deaths in hospital rise from ", N$cfr_u40$text, " below 40 years to ", N$cfr75$text, " at 75 years or more"),
+    paste0("Supported: hypertension ", N$ht$text, ", pneumonia ", N$pneu$text, ", tuberculosis ", N$tb$text, "; ", N$mc3$text, " carry three or more of five conditions"),
+    paste0("Supported: ", N$ref20$text, " of the hospital claims of 2020 carry a referral link, and ", N$ref_same$text, " of the admissions are referred within the district of residence"),
+    paste0("Supported: admissions carry ", N$adm_amt_share$text, " of the amount, and the costliest 10% of the patients carry ", N$par10$text, "; the amount fell to IDR ", N$cost21$text, " billion in 2021 and rose to IDR ", N$cost24$text, " billion in 2024"),
+    paste0("Supported: the cumulative rate of the subsidised segments is ", N$seg_apbn$text, " and ", N$seg_apbd$text, " per 1,000 members against ", N$seg_ppu$text, " in the salaried segment; the rate in Maluku and Papua is ", N$isl_mal$text, " per 100,000 members against ", N$cum_rate$text, " for the nation"),
+    paste0("Supported: smoking is ", N$smk23_m$text, " among men and ", N$smk23_f$text, " among women in 2023, and the rank correlation across provinces is ", N$rho23$text)),
+  check.names = FALSE))
+```
+
+*Note.* The results are associations in claims. *Source:* ARC analysis.
+
+## Comparison with other studies {#sec-comparison}
+
+**The rarity of pulmonary function test claims agrees with the global finding that COPD is often underdiagnosed. A COPD code in the claims may also lack a supporting test.** Confirming COPD requires spirometry after a bronchodilator [@singh2025]. Community studies found about `r N$diab_under$text` of COPD in the population to be undiagnosed and found no COPD on spirometry in `r N$diab_over$text` of patients with a physician diagnosis [@diab2018]. Of the hospital patients, `r N$spiro_pct$text` had a pulmonary function test claim. The 2024 regulation of BPJS Kesehatan provides for COPD screening among at-risk members aged 40 years or more [@bpjs2024]. Claims from the years after the regulation would show whether testing rises.
+
+**The comorbidity pattern agrees with studies of patients with COPD, while the readmission share is lower than the share found in the United States.** Comorbidities are frequent in COPD, and a cohort study found that `r N$divo_pred$text` of `r N$divo_all$text` comorbidities raised the risk of death [@divo2012]. Among hospital patients, the claims record hypertension for `r N$ht$text` and three or more of five conditions for `r N$mc3$text`. A study of Medicare claims found that `r N$shah_readm$text` of the patients admitted for COPD were readmitted within 30 days [@shah2015], and the claims show `r N$readm30$text`. The two figures differ in population, readmission definition and data follow-up, and the paper does not compare figure size.
+
+**The sex pattern agrees in direction with global risk factors, while the weak association between provinces and smoking agrees with the finding that smoking is not the only cause.** A systematic review identified male sex and current smoking as the strongest risk factors for COPD [@adeloye2022], and men account for `r N$male$text` of patients in the claims. An estimated `r N$salvi_never$text` of the patients with COPD have never smoked, and biomass smoke, work exposure and air pollution add to the risk [@salvi2009]. In the Global Burden of Disease study, smoking accounted for `r N$gbd_smoking$text` of healthy life years lost to COPD, followed by ambient particulate pollution (`r N$safiri_pm$text`) and occupational exposure (`r N$safiri_occ$text`) [@safiri2022]. The rank correlation of `r N$rho23$text` between the rate of patients served and smoking by province is therefore not evidence that smoking is unimportant, because the correlation compares provinces and not people.
+
+## Interpretation by hypothesis {#sec-interpretation}
+
+**The growth of the number of patients follows the growth of the membership only in part (H1).** Membership rose `r N$memfold$text`-fold and the patient count rose `r N$fold$text`-fold, so the rate rose `r N$ratefold$text`-fold. The rise may also follow more diagnosis, more claims for the same patients and more use of hospital outpatient care, because the visits per patient rose from `r N$vpp15$text` to `r N$vpp24$text`. The fall occurred in the pandemic years of 2020 and 2021, and the claims do not show why.
+
+**Hospitals are the main place where COPD is recorded, and the lung function test is rarely claimed (H2).** Patients recorded only in hospital may have used primary care under another diagnosis code, and the claims cannot distinguish the explanations. The low share of test claims may reflect testing outside the claims, diagnosis without a test, or both.
+
+**Admissions are a small share of the visits and a large share of the spending, and the readmission share is low (H3).** Inpatient claims account for `r N$inp_visit_share$text` of hospital visits and `r N$adm_amt_share$text` of the amount. The end of follow-up biases the readmission share downward in the last years, and a readmission outside JKN leaves no claim. Case fatality rises with age, as expected.
+
+**The patients carry other chronic disease, and the claims alone cannot establish the order of onset (H4).** The analysis identifies comorbidity from hospital claims, so the share depends on how often hospitals record a secondary diagnosis. The diagnosis field FKL15A is empty for hospital claims in 2015 and 2016, so the analysis of comorbidity in the earlier years uses the secondary diagnosis field.
+
+**Referral is the route to hospital, and treatment is mostly near home (H5).** The referral link is recorded only from 2018. Claims name a hospital as the referring facility for most admissions and cannot explain why. The referral-back programme cannot be assessed because the claims show no patient returning to primary care.
+
+**Hospital spending follows admissions and a small group of patients, and the dip of 2020 to 2022 and the rise since 2022 are not explained by the claims (H6).** The amount includes every hospital claim with a COPD code in any diagnosis field. The amount therefore includes claims primarily for another disease, such as kidney disease.
+
+**The lower rates of the subsidised segments and of the eastern provinces are in the direction of the inverse care law, and the claims carry no measure of need (H7).** The rate may reflect fewer hospitals and specialists, lower use of care or less diagnosis, and the claims cannot separate the explanations. The membership file lacks the age composition of each segment, so the analysis cannot tell how much of the gap follows age.
+
+**Smoking is high among men and low among women, and the claims do not mirror the smoking of the community by sex or by province (H8).** Community smoking describes past risk, while claims document diagnosis and care from 2015 to 2024.
+
+## Limitations {#sec-limitations}
+
+**The claims capture only the care that reaches a facility and is claimed, so the estimates are lower bounds of the COPD of the population.** The claims omit COPD that is never diagnosed, care in private practice and care paid out of pocket. Primary care records carry no amount, so spending covers the hospital component only. The amount covers every claim with a COPD code and is not the cost attributable to COPD.
+
+**The definitions of the cohort and of the admission limit the reading.** The cohort includes the group coded J40, bronchitis not specified as acute or chronic, and the group accounts for `r N$j40_share$text` of weighted patients over ten years and `r N$j40s_24$text` of patients in 2024. The count includes every admission with a COPD code in any diagnosis field, so the count is an upper bound of COPD worsenings, and the comparison by type of admission has one group. Patients with a COPD code and an asthma code stay in the cohort, and asthma is the fifth most frequent secondary diagnosis.
+
+**The sample design and the source file add limits.** The regular sample is a household sample of about one per cent of members, and estimates for small provinces are uncertain. The rates by segment, island and province are cumulative rates of ten years against one membership file. The rate for the early years uses membership figures from an earlier calculation of the same data, with no recalculation for the report. The yearly case fatality uses weights and counts every death on a hospital claim, so the level differs from the share of the sample. The start and end of the sample affect the readmission share and the count of patients first recorded in a year. The severity tag covers `r N$sev_cover$text` of the hospital patients, and the INA-CBG tag and the pulmonary function test claim are administrative proxies. The comparison with smoking is ecological. The claims and survey columns used record neither air pollution nor household fuel.
+
+## Implications for JKN and programme monitoring {#sec-implications}
+
+**The claims already allow BPJS Kesehatan and the Ministry of Health to follow a small set of indicators each year.** The indicators are the annual rate per 100,000 members using patients served and members in the same year, the share of hospital patients with a pulmonary function test claim, the share of admissions followed by readmission within 30 days with full follow-up, the share of hospital claims with a referral link, and the cumulative rate of patients served by segment and province. The share of tests would show whether COPD screening among members aged 40 years or more is followed by diagnosis on spirometry [@bpjs2024].
+
+**Three additions to the data would turn the descriptive pattern into evidence for decisions.** The first is each patient's smoking status in the claims and primary care records. Later analysis could examine whether service use and cost differ between smokers and non-smokers. The second is a record of patients returning from hospital to primary care, so the referral-back programme can be assessed. The third addition is the date and main reason for each admission, so a COPD worsening can be separated from an admission with a COPD code as a secondary diagnosis. Smoking is the leading attributable risk factor, and the authors of the global study identified smoking cessation, air quality and reduced work exposure as the focus of prevention [@safiri2022]. Claims show the care that follows the exposure and do not show which preventive step would change the number of patients.

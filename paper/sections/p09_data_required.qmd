@@ -1,0 +1,29 @@
+# Data still required {#sec-data-required}
+
+**Eight data items would let the next analysis answer questions that the claims leave open.** @tbl-data-required lists each item, the question each item would answer and why the claims cannot answer the question now.
+
+```{r}
+#| label: tbl-data-required
+#| tbl-cap: "Data still required"
+# Table of the data still required. Reads nothing; writes nothing.
+tab(data.frame(
+  Data = c("Result of the lung function test of each patient", "Smoking status of each patient", "Air quality and household fuel by province",
+           "Return of the patient from hospital to primary care", "Date and main reason of each admission", "Number of JKN members in each year by segment and province",
+           "Cause of death and deaths outside hospital", "Identity of the referring facility and the distance between the home and the hospital"),
+  `Question that the data would answer` = c("Which share of the patients has airflow obstruction on spirometry, and how many of the patients coded COPD do not",
+                                            "Whether the use of services and the cost differ between smokers and non-smokers",
+                                            "Whether the provincial differences in the rate of patients served follow air pollution and the fuel used for cooking",
+                                            "How many patients return to primary care after discharge, and whether the referral-back programme reaches the patients",
+                                            "How many admissions are a worsening of COPD, and how many have another main reason",
+                                            "What the rate of patients served is in each year for each segment and province",
+                                            "How many patients die of COPD, and how many die outside hospital",
+                                            "Which hospitals receive the patients, and how far the patients travel"),
+  `Why the claims do not answer now` = c("The claims carry the package of the test and no result", "The claims and the primary care records carry no smoking status",
+                                         "The claims carry the province of residence only, and the surveys used here carry no air quality or fuel",
+                                         "The fields read here show where a claim was referred from and not the return", "The sample carries the dates of admission and discharge and no main reason separate from the diagnosis fields",
+                                         "The membership file holds one record for each member", "The claims carry the status at discharge only",
+                                         "The claims do not identify the hospital"),
+  check.names = FALSE))
+```
+
+*Note.* The analysis could not find the required data in the sample or surveys used. A review requested two items, information on patients returning from hospital to primary care and analysis of the 2023 survey by pairs of variables. The available data lack the information needed for either request. *Source:* ARC analysis.

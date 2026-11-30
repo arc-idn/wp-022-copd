@@ -1,0 +1,102 @@
+# Data {#sec-data}
+
+## Sources {#sec-sources}
+
+**The analysis compares findings from the regular sample of the BPJS Kesehatan Sample Data with two community surveys.** The regular sample is a one per cent sample of households that are members of JKN, observed from 2015 to 2024. The sample contains `r N$n_members_sample$text` members, who represent `r N$wt_members$text` JKN members nationally after weighting by PSTV15. @tbl-sources lists what each source contributes.
+
+```{r}
+#| label: tbl-sources
+#| tbl-cap: "Data sources and what each contributes"
+# Table of the data sources. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Source = c("BPJS Kesehatan Sample Data, regular sample, 2015 to 2024", "Riskesdas 2018 and Survei Kesehatan Indonesia (SKI) 2023", "ICD-10"),
+  `What the source contributes` = c(
+    paste0("Primary care records and hospital claims with the diagnosis, the setting, the referral link, the residence and the facility; the verified amount of hospital claims; the membership file with the segment, the residence, the sex, the date of birth and the weight PSTV15; ", N$n_cohort$text, " patients with a COPD code"),
+    "Current smoking among adults aged 15 years or more, by sex, province and type of area, computed from the source columns of the two surveys with the survey weights",
+    "The codes J40 to J44 that define a patient with COPD"),
+  `Used for` = c("@sec-rq1 to @sec-rq7", "@sec-rq8", "@sec-cohort-def"),
+  check.names = FALSE))
+```
+
+*Note.* The claims carry no clinical outcome, smoking status or lung function test result. The surveys do not ask about COPD, so the paper compares patients served with smoking, the main risk factor [@riskesdas2018; @ski2023]. *Source:* ARC analysis.
+
+## Cohort definition {#sec-cohort-def}
+
+**A patient is a member with at least one claim recording a COPD diagnosis coded J40 to J44.** The analysis counts a diagnosis in the primary care record's diagnosis field (field FKP15) or any hospital claim diagnosis field (fields FKL15A, FKL16, FKL17A and FKL18, and secondary diagnosis field SDX). Asthma codes J45 and J46 are not used to identify patients. A patient with both a COPD code and an asthma code therefore counts as a patient with COPD. Each patient counts once, regardless of the number of claims. The cohort contains `r N$n_cohort$text` patients in the sample and `r N$wt_cohort$text` weighted patients (@tbl-cohort-flow and @tbl-strata). Of the patients, `r N$n_fktp_pts$text` have a primary care record with a COPD code, `r N$n_fkrtl_pts$text` have a hospital claim with a COPD code, and `r N$n_inp_pts$text` were admitted to hospital with a COPD code.
+
+```{r}
+#| label: tbl-cohort-flow
+#| tbl-cap: "Cohort flow: patients of the regular sample with a COPD claim. Unit: unique patients (sample)."
+# Table: COPD cohort flow (STROBE). Reads A$cohort_flow. Writes outputs/tables/01_cohort_flow.csv.
+# Table: COPD cohort flow (STROBE).
+# Reads the objects defined in the chunks above. Numbers shown are written to outputs/tables/01_cohort_flow.csv.
+cft <- data.frame(
+  Stage=c("Cohort participants (member, regular)","Members with >=1 FKRTL claim",
+          "Patients with COPD/bronchitis/emphysema diagnosis (J40-J44, FKRTL)",
+          "  of which coded J44 (pure COPD)",
+          "Patients with exacerbation admission (ACSC)",
+          "Patients detected in FKTP (J40-J44)",
+          "Final analytic cohort (FKTP + FKRTL)"),
+  N_sampel=c(cf$member_cohort, cf$any_fkrtl_claim, cf$copd_dx_pts, cf$j44_pts,
+             cf$exac_pts, cf$fktp_copd_pts, cf$analytic_cohort))
+cft$N_sampel <- fmt(cft$N_sampel)
+addXL("01_cohort_flow", cft)
+gt(cft) |> gfmt()  |>
+  gt::cols_label(N_sampel="N (sample)") 
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15 where a weighted count is shown.
+
+```{r}
+#| label: tbl-strata
+#| tbl-cap: "Patients by diagnostic group. Unit: unique patients."
+# Table: distribution of diagnostic groups. Reads A$strata_patient. Writes outputs/tables/02_diagnostic_strata.csv.
+# Table: Distribution of diagnostic groups (unique patients).
+# Reads A$strata_patient (frozen bundle, loaded above). Numbers shown are written to outputs/tables/02_diagnostic_strata.csv.
+st <- A$strata_patient |> mutate(weighted=fmt(weighted), raw=fmt(raw),
+  pct_w=sprintf("%.1f%%",pct_w))
+addXL("02_diagnostic_strata", A$strata_patient)
+gt(st) |> gfmt()  |>
+  gt::cols_label(grp="Diagnostic group", weighted="Weighted (national)", raw="Sample", pct_w="Percent") 
+```
+
+*Note.* A patient with several codes belongs to the highest-ranking group: COPD (J44), emphysema (J43), chronic bronchitis (J41 and J42), then bronchitis not specified (J40). *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024, weighted by PSTV15 to represent JKN members nationally.
+
+**The group coded J40 accounts for `r N$j40_share$text` of the weighted patients, and the group coded J44 accounts for `r N$j44_share$text`.** Bronchitis not specified as acute or chronic is not COPD in the strict sense, but the cohort retains patients with the code to stay comparable with earlier analyses of the same claims. @sec-rq1 therefore shows the groups separately, and the Discussion returns to the choice.
+
+## Definitions and measures {#sec-measures}
+
+**The analysis distinguishes patients, visits, claims and admissions and separates the annual rate from the cumulative rate.** A visit is one claim row, whether a primary care record, a hospital outpatient claim or a hospital admission. An admission is an inpatient hospital claim with a COPD code. @tbl-measures defines the measures used in the Results.
+
+```{r}
+#| label: tbl-measures
+#| tbl-cap: "Definitions of the measures"
+# Table of the definitions of the measures. Reads nothing; writes nothing.
+tab(data.frame(
+  Measure = c("Patient", "Patients served in a year", "Visit", "Admission", "Weighted", "Annual rate per 100,000 members", "Cumulative rate per 100,000 members",
+              "Diagnostic group", "Pulmonary function test claim", "Severity group", "Comorbidity", "Referral link and referrer", "Verified amount",
+              "Representation index", "Current smoking"),
+  Definition = c(
+    "A member with at least one claim coded J40 to J44 from 2015 to 2024, counted once",
+    "Patients with at least one claim in the calendar year, each counted once in the year",
+    "One claim row: a primary care record, a hospital outpatient claim or a hospital admission",
+    "A hospital claim of the inpatient type that carries a COPD code in any diagnosis field; the paper uses the admission as a proxy for a worsening of the disease",
+    "Multiplied by the weight PSTV15, which projects the sample to the national population of JKN members",
+    paste0("Weighted patients of one year divided by the national members of JKN in that year (", N$mem15$text, " in 2015 and ", N$mem24$text, " in 2024)"),
+    paste0("Weighted patients of the ten years divided by the weighted members of the membership file (", N$wt_members$text, "), the same base for every group; the rate counts each patient once in ten years, so the rate is not the rate of one year"),
+    "The group of highest rank among the codes of the patient: J44, J43, J41 and J42, J40",
+    "A hospital claim whose INA-CBG package is a pulmonary function test; a proxy for spirometry, because the claims carry no result",
+    "The INA-CBG severity tag (mild, moderate, severe) of a COPD package; an administrative tag and not the clinical stage",
+    "A condition coded in the main diagnosis field (FKL15A) or the secondary diagnosis field (SDX) of a hospital claim",
+    "The referral link of the hospital claim (the field FKP02) and the type of the referring facility (the field FKL28)",
+    "The amount of the hospital claim verified by BPJS Kesehatan (the field FKL48), in nominal rupiah",
+    "The share of a group among the patients divided by the share of the group among the members; 1 means proportional",
+    "A respondent aged 15 years or more who reports current tobacco smoking, weighted by the survey weight"),
+  check.names = FALSE))
+```
+
+*Note.* Field names come from the BPJS Kesehatan Sample Data. *Source:* ARC analysis.
+
+## What the data checks found {#sec-checks}
+
+**The five data checks described here shaped the analysis and matter for interpreting the Results.** The first check concerns the hospital denominators. Comorbidity and lung function tests come from hospital claims, so the denominator for both measures is the `r N$n_fkrtl_pts$text` patients with a hospital claim, not all `r N$n_cohort$text` patients. The second check found the referral link field empty in 2015 and 2016 and filled for `r N$ref17$text` of hospital claims in 2017, so the analysis uses the link from 2018. The third check found diagnosis field FKL15A empty in every hospital claim in 2015 and 2016 and in some claims in 2017 and 2018, so comorbidity in earlier years rests on the secondary diagnosis field. The fourth check found no pulmonary function test claim in the sample in 2015 and 2016. The fifth check found the severity tag only on claims for a COPD package, so the tag describes only `r N$n_sev$text` of the cohort's patients.

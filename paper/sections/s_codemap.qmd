@@ -1,0 +1,55 @@
+## A.5 Code map {.unnumbered #sec-app-codemap}
+
+`r run_info()`
+
+@tbl-code-map lists every file of the analysis folder, what the file does, what the file reads and what the file writes. The paper starts from the aggregate tables of an earlier run of the engine, from the diagnosis fields of the hospital claims of the patients and from the source columns of the two surveys, because the engine reads the BPJS Kesehatan sample in a database that the folder does not hold. The render of the paper therefore needs no database and no password and takes about one minute. The case definition and the aggregation of the claims are done in the engine, in the database, and cannot be reproduced from RStudio, so the reproducibility of the folder is limited to the presentation of the aggregate tables, to the corrected denominators and conditions of the hospital patients, which are computed from the claim rows, and to the smoking tables, which are computed from the source columns of the surveys.
+
+```{r}
+#| label: tbl-code-map
+#| tbl-cap: "Code map of the analysis folder"
+# Every file of the paper, what it does, what it reads and what it writes. Reads nothing; writes nothing.
+tab(data.frame(
+  File = c("report_copd_EN.qmd, sections/p01 to p11", "R/00_extract_comorbid.R", "R/00_extract_community.R", "R/engine_copd.R", "R/01_bundle.R", "R/02_comorbid.R", "R/03_community.R",
+           "R/04_prepare.R", "R/06_setup.R", "R/07_house.R", "R/08_text_helpers.R", "R/09_framework.R", "R/11_numbers.R", "R/12_workbook.R", "R/cmp_frozen.R", "R/arc_map.R", "R/arc_style.R",
+           "R/arc_report_quarto.css, R/_arc/arc-report.scss, R/mobile_toc.html, R/apa.csl", "_quarto.yml, R/inline_css.R", "references.bib",
+           "data/exhibit_map.csv", "copd_jkn_aggregates.rds", "data/comorbid_fkrtl_claims.rds", "data/community_2018_raw.rds, data/community_2023_raw.rds", "data/frozen/copd_riskesdas.rds",
+           "data/display_translation_en.json", "geo/"),
+  `What it does` = c(
+    "The paper: runs the steps below in order, draws the exhibits and writes the text",
+    "Copies the diagnosis fields of the hospital claims of the patients once from the database (read only; no cleaning or counting in the database)",
+    "Copies the source columns of the two surveys once from the Dataverse (read only, through the variable ARC_DATAVERSE)",
+    "The database engine that wrote the aggregate tables (kept for the record; not run by the paper)",
+    "Reads the aggregate file and repairs the 64-bit counts",
+    "Corrects the denominators of the hospital measures, recomputes the conditions of the hospital patients from the claim rows and checks the counts against the aggregate file",
+    "Computes smoking among adults by sex, province and type of area from the survey columns",
+    "Runs the three scripts above, defines the English labels, the palette and the helpers of the exhibits",
+    "Checks the packages, sets the options and the ARC style",
+    "Removes the title, the subtitle and the source line from the charts",
+    "Number register, table helper and run information",
+    "The conceptual diagram",
+    "Registers every number quoted in the text, with the external figures and their sources, and checks the statements that rest on a comparison",
+    "Writes the companion tables and the workbook",
+    "Checks the smoking tables against the table of the earlier edition (run by hand)",
+    "Draws the map of the provinces",
+    "The chart and table style of ARC",
+    "Page style, contents panel, phone layout and reference style",
+    "Quarto project: options of the page and the step that inlines the theme stylesheets after rendering",
+    "The sources cited in the text, each checked against PubMed, Crossref or the publisher record",
+    "Where each exhibit of the earlier edition is now",
+    "The aggregate tables of the engine; the file stays at the root because the manuscript build reads the file there",
+    "The diagnosis fields of the hospital claims of the patients",
+    "The source columns of Riskesdas 2018 and SKI 2023",
+    "The smoking table of the earlier edition, kept for the check",
+    "English names of the INA-CBG packages",
+    "Boundaries of the provinces for the map"),
+  Reads = c("The files below", "The BPJS Kesehatan sample in the database; the password comes from the environment variable PGPASSWORD", "The Dataverse, read only",
+            "The BPJS Kesehatan sample in the database", "copd_jkn_aggregates.rds", "data/comorbid_fkrtl_claims.rds and the aggregate tables", "data/community_*_raw.rds",
+            "R/01 to R/03 and data/display_translation_en.json", "R/arc_style.R", "Objects of R/04", "Nothing", "Nothing", "The aggregate tables and the objects of R/04", "The aggregate tables", "data/frozen/copd_riskesdas.rds",
+            "geo/", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing"),
+  Writes = c("report_copd_EN.html", "data/comorbid_fkrtl_claims.rds and data/comorbid_extract_manifest.csv", "data/community_*_raw.rds", "copd_jkn_aggregates.rds", "Nothing", "Nothing", "Nothing", "Nothing", "Empty folders",
+             "Nothing", "outputs/\\_numbers.csv at the end of the render", "outputs/tables/framework\\_fig1.csv", "outputs/\\_numbers.csv", "outputs/tables/*.csv and outputs/copd\\_jkn\\_companion\\_tables.xlsx", "Nothing", "Nothing", "Nothing", "Nothing", "The inlined html",
+             "Nothing", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing", "Nothing"),
+  check.names = FALSE))
+```
+
+*Note.* All paths are relative to the analysis folder. The render needs no database and no password. No step of the render writes to the data archive or to a database. *Source:* ARC analysis.

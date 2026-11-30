@@ -1,0 +1,51 @@
+# Conceptual framework and hypotheses {#sec-framework}
+
+**A person with COPD moves through a sequence of services, and claims record only steps with a filed claim.** @fig-framework shows a patient's pathway in JKN, the information recorded at each step and the information outside the claims. A person exposed to tobacco smoke or other risk factors develops symptoms and seeks care, and most patients reach a primary care facility or a hospital outpatient clinic. A minority is admitted to hospital with a worsening of the disease, and the hospital claims carry the verified amount, while the primary care records carry no amount.
+
+```{r}
+#| label: fig-framework
+#| fig-cap: "**Conceptual framework: the pathway of a patient with COPD in JKN, what the claims record at each step and what lies outside the claims.** The diagram uses no data, and H1 to H8 mark the hypotheses that concern each step. Source: ARC analysis."
+#| fig-width: 9
+#| fig-height: 5
+# Conceptual diagram of the pathway of the patient; uses no data. Reads R/09_framework.R; writes outputs/tables/framework_fig1.csv.
+f_framework()
+```
+
+The hypotheses (@tbl-hypotheses) specify what the claims should show if the pathway works as described. The authors wrote the hypotheses after seeing earlier results from the same data, so the hypotheses describe expected patterns and are not tests set in advance. The report interprets each hypothesis as an association in claims without drawing a causal conclusion.
+
+```{r}
+#| label: tbl-hypotheses
+#| tbl-cap: "Hypotheses, expected patterns in claims, where each appears in the data available now and the data not yet available that would show it"
+# Table of the eight hypotheses. Reads nothing; writes nothing.
+tab(data.frame(
+  Hypothesis = c("H1. The number of patients served rises with the growth of JKN membership and of the use of care, with a fall in 2020 and 2021, and the patients are older than the members and more often men",
+                 "H2. Most patients are served in hospital, and the diagnosis rarely rests on a lung function test",
+                 "H3. Admissions are a small share of the hospital visits and a large share of the hospital care, a minority of admissions is followed by readmission within 30 days, and deaths in hospital rise steeply with age",
+                 "H4. The patients carry cardiometabolic and infectious diseases, and many carry more than one",
+                 "H5. Most hospital claims carry a referral from another facility, and most patients are treated in the district of residence",
+                 "H6. Hospital spending is concentrated in admissions and in a small share of the patients, falls in the pandemic years and rises after 2022",
+                 "H7. The rate of patients served is lower in the subsidised segments and in the eastern provinces than in the other segments and in the west",
+                 "H8. Smoking among adults is high and concentrated in men, and the rate of patients served by province does not follow the smoking prevalence of the province"),
+  `Expected pattern in claims` = c(
+    "A rate of patients served per 100,000 members that rises from 2015 to 2024 and falls in 2020 and 2021; a larger share of patients aged 55 years or more and of men than among the members",
+    "More patients with hospital claims than with primary care claims only; a small share of hospital patients with a claim for a pulmonary function test",
+    "Admissions that rise with the number of patients and are a minority of the hospital visits; a readmission share below the share found in other countries; a case fatality that rises with age",
+    "A high share of hypertension, heart disease, diabetes, pneumonia and tuberculosis among the hospital patients",
+    "A large share of claims with a referral link and of referrals inside the district",
+    "Admissions that carry most of the verified amount; a small share of the patients that carries half of the amount; a fall in 2020 and 2021 and a rise after 2022",
+    "Lower rates among the subsidised members than among the other members; lower rates in Maluku and Papua",
+    "A prevalence of smoking among men far above that among women; no rank correlation between the rate served and smoking across the provinces"),
+  `Where it appears in the data available now` = c("@sec-rq1", "@sec-rq2", "@sec-rq3", "@sec-rq4", "@sec-rq5", "@sec-rq6", "@sec-rq7", "@sec-rq8"),
+  `Data not yet available that would show it` = c(
+    "The number of members in each year by segment and province, and the date of onset of the disease",
+    "The result of the lung function test, and tests paid outside the hospital claims",
+    "The stage of the disease, the treatment after discharge and the cause of death",
+    "The date of the diagnosis of each condition, and the diagnoses of primary care",
+    "The identity of the referring facility and the distance between the home and the hospital",
+    "The amount paid by capitation for each visit in primary care",
+    "Household wealth, the distance to the nearest hospital and the supply of specialists",
+    "The smoking status of each patient, and air pollution and household fuel by province"),
+  check.names = FALSE))
+```
+
+*Note.* H1 to H8 follow the pathway in @fig-framework, and the authors developed the framework for the report using the cited sources. *Source:* ARC analysis.

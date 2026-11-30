@@ -1,0 +1,17 @@
+# Answers to the research questions {#sec-answers}
+
+**RQ1. JKN served `r N$y24$text` patients in 2024, `r N$fold$text` times the number of 2015.** The rate per 100,000 members rose `r N$ratefold$text`-fold. Men account for `r N$male$text` of patients, and `r N$java_pts$text` of patients live in Java.
+
+**RQ2. `r N$cov_fkrtl_only$text` of the patients were seen in hospital only, `r N$cov_fktp_only$text` in primary care only and `r N$cov_both$text` at both levels.** Only `r N$spiro_pct$text` of the hospital patients had a pulmonary function test claim.
+
+**RQ3. Admissions with a COPD code rose to `r N$adm24$text` in 2024 (weighted). Of the admissions, `r N$readm30$text` were followed by readmission within 30 days, and `r N$cfr_all$text` ended in death.** The share of admissions ending in death rises from `r N$cfr_u40$text` below 40 years to `r N$cfr75$text` at 75 years or more.
+
+**RQ4. Hypertension is recorded for `r N$ht$text` of the hospital patients and pneumonia for `r N$pneu$text`, and `r N$mc3$text` carry three or more of five conditions.** The claims record tuberculosis for `r N$tb$text`, heart failure for `r N$hf$text`, ischaemic heart disease for `r N$ihd$text` and diabetes for `r N$dm$text`.
+
+**RQ5. `r N$ref_same$text` of the admissions are referred within the district of residence, and `r N$ref20$text` of the hospital claims of 2020 carry a referral link from primary care.** Claims name a hospital as the referring facility for `r N$ref_hosp$text` of the admissions.
+
+**RQ6. The verified amount of hospital claims was IDR `r N$cost24$text` billion in 2024, and the costliest 10% of the patients carried `r N$par10$text` of the amount.** Admissions account for `r N$adm_amt_share$text` of the amount.
+
+**RQ7. The patients are not served equally.** Among non-workers, the cumulative rate is `r N$seg_ratio$text` times the rate of the subsidised segment of regional budgets, and provincial rates vary `r N$prov_fold$text`-fold.
+
+**RQ8. In 2023, `r N$smk23$text` of adults smoked, with shares of `r N$smk23_m$text` among men and `r N$smk23_f$text` among women. The rate of patients served by province does not follow smoking (rank correlation `r N$rho23$text`).** The ecological comparison describes community risk without identifying the cause of disease in an individual patient.

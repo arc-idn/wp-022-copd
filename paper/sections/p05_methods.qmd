@@ -1,0 +1,57 @@
+# Methods {#sec-methods}
+
+## Design, weighting and rates {#sec-methods-design}
+
+**The study uses descriptive claims analysis and reports weighted estimates except where the text names a count in the sample.** Each member's PSTV15 weight projects the sample to the national population of JKN members, with one weight per patient in patient counts. The paper reports patients, visits, claims and admissions separately and names the unit in each exhibit caption. The analysis describes association and estimates neither causes nor effects.
+
+The annual rate and the cumulative rate per 100,000 members have different meanings. The annual rate divides weighted patients of one year by JKN members in the same year, using national social security council membership figures without checking the figures against the council's publication. The cumulative rate divides weighted patients over the ten years by weighted members in the membership file, a single base for every year. The cumulative rate counts each patient once over ten years, so the cumulative rate is several times the annual rate of one year. The paper uses the cumulative rate only to compare groups.
+
+## Patients and diagnostic groups {#sec-methods-groups}
+
+**A patient is classified by the code of highest rank, and a patient can appear in more than one group over the ten years.** The ranking is COPD (J44), emphysema (J43), chronic bronchitis (J41 and J42) and bronchitis not specified (J40). Each group counts a patient once per year. The analysis measures age in the first year a patient appears in the sample. Sex, segment and residence come from the membership file.
+
+The analysis counts patients as first recorded in the year of first appearance. The first sample year, 2015, has no earlier year to show whether a patient was already ill, so patients first recorded in 2016 include patients who were ill before 2016. The paper therefore reads patients first recorded in a year as new appearances in the claims, not as disease incidence.
+
+## Hospital care {#sec-methods-hospital}
+
+**The analysis describes hospital care by setting, admission, length of stay, readmission and status at discharge.** An admission is an inpatient hospital claim with a COPD code in any diagnosis field. The analysis uses admissions as a proxy for a worsening of the disease because the claims do not distinguish admissions for COPD from admissions for another condition with a COPD code. Length of stay is the number of days between admission and discharge, for stays of 0 to 365 days. A readmission is the same patient's next admission within 30 days or within 90 days after discharge. In-hospital case fatality is the share of admissions with death recorded as the discharge status, calculated yearly as weighted deaths divided by weighted admissions.
+
+The hospital claim's INA-CBG package supplies two administrative proxies. A pulmonary function test claim names the test in the package and shows payment without giving the test result. The severity group is the COPD package's administrative tag of mild, moderate or severe and does not give the stage of the clinical classification. The analysis identifies patients' conditions from the main and secondary diagnosis fields in hospital claims. The analysis counts hypertension, ischaemic heart disease, heart failure, diabetes and pneumonia as five comorbidities.
+
+## Referral and spending {#sec-methods-referral}
+
+**A hospital claim has a referral link from primary care when field FKP02 is filled, and the field is filled from 2018.** Field FKL28 identifies the type of referring facility for admissions. The analysis compares the referring facility's district with the member's district of residence. The paper treats the referral link and districts as proxies, and the claims do not identify the hospital. Spending is the weighted verified amount of hospital claims in nominal rupiah, from field FKL48. The analysis excludes the claimed amount, and primary care records carry no amount because primary care is paid by capitation. Spending therefore covers only the hospital component and includes every hospital claim with a COPD code in any diagnosis field, so the amount does not measure costs attributable to COPD. Spending concentration is the share of the weighted amount for the costliest patients, ranked by each patient's amount.
+
+## Equity measures {#sec-methods-equity}
+
+**The analysis assesses equity using cumulative rates of patients served by membership segment, island and province, and a representation index.** The segments are salaried members (PPU), self-paying members (PBPU), non-workers, and subsidised members whose contributions are paid from the national budget (PBI APBN) or regional budgets (PBI APBD). For each group, the rate divides weighted patients over the ten years by weighted members of the same group in the membership file. The representation index divides a group's share among patients by the group's share among members. The inverse care law states that the availability of good medical care varies inversely with the need of the population served [@hart1971]. Claims record no measure of need, so the analysis compares rates across groups and describes the direction of the difference. The paper computes no concentration index [@wagstaff1991].
+
+## Comparison with smoking in the community {#sec-methods-smoking}
+
+**The analysis compares smoking among adults, calculated from the source columns of the two surveys, with the rate of patients served by province.** Respondents aged 15 years or more count as smokers if they report current tobacco smoking, with each respondent's survey weight applied. The analysis excludes provinces with fewer than 200 respondents and uses district type to identify urban and rural areas. Papua and Papua Barat are excluded from the provincial comparison because the surveys split the region into four new provinces absent from the claims. The provincial comparison uses a Spearman rank correlation. The ecological comparison uses rates of patients served and smoking prevalence for different people and periods, with no person-level link between claims and surveys.
+
+## Inference and assumptions {#sec-methods-assumptions}
+
+**The paper reports weighted point estimates without confidence intervals and pairs each assumption with the relevant check or limit.** The regular sample is a household sample of about one per cent of members, so estimates for small groups, including small provinces, are uncertain. @tbl-assumptions lists the assumptions.
+
+```{r}
+#| label: tbl-assumptions
+#| tbl-cap: "Assumptions of the analysis and the check or limit attached to each"
+# Table of the assumptions. Reads nothing; writes nothing.
+tab(data.frame(
+  Assumption = c("The claims describe the COPD that JKN serves", "A COPD code in the claims is COPD of the patient",
+                 "An admission with a COPD code is a worsening of COPD", "A pulmonary function test claim stands for spirometry",
+                 "The weight PSTV15 of the membership record represents the patient", "The membership file gives one base of members for the cumulative rates",
+                 "The membership figures of the national social security council give the members of each year", "The segment ranks the members by wealth"),
+  `Check or limit` = c("COPD that is never diagnosed, care in private practice and care paid out of pocket are absent, so the rates are not the COPD of the population",
+                       "The group coded J40 is bronchitis not specified as acute or chronic, and the group is shown separately; asthma codes are not used to find patients",
+                       "The claims do not separate an admission for COPD from an admission with a COPD code as a secondary diagnosis, so the count of admissions is an upper bound of worsenings",
+                       "The claim shows that a test was paid; tests paid outside the hospital claims are absent, and the claims carry no result",
+                       "The estimates of small groups are uncertain, and the paper reports no confidence interval",
+                       "The base is the membership file, so a cumulative rate is not the rate of one year",
+                       "The figures were not checked against the publication of the national social security council",
+                       "The claims carry no household wealth, and the segment is a proxy"),
+  check.names = FALSE))
+```
+
+*Note.* The claims cannot test the listed assumptions. *Source:* ARC analysis.

@@ -1,0 +1,872 @@
+# Results {#sec-results}
+
+## The served population at a glance {#sec-overview}
+
+**JKN served `r N$y24$text` patients with COPD in 2024, and hospital claims carried a verified amount of IDR `r N$cost24$text` billion.** The weighted number of patients served increased from `r N$y15$text` in 2015 to `r N$y24$text` in 2024 (@tbl-headline). Over ten years, `r N$cov_fkrtl_only$text` of patients were seen in hospital only, `r N$cov_fktp_only$text` in primary care only and `r N$cov_both$text` at both levels. Of the hospital patients, `r N$spiro_pct$text` had a claim for a pulmonary function test. Hospitals recorded `r N$adm24$text` weighted admissions with a COPD code in 2024, and the costliest 10% of patients accounted for `r N$par10$text` of the verified amount.
+
+```{r}
+#| label: tbl-headline
+#| tbl-cap: "Headline figures of the paper"
+# Headline table: one line for each research question. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Indicator = c("Patients served in 2024 and in 2015 (weighted)", "Annual rate of patients served per 100,000 JKN members, 2024 and 2015",
+                "Patients of the cohort, 2015 to 2024 (sample and weighted)", "Patients seen in hospital only, in primary care only and at both levels",
+                "Hospital patients with a claim for a pulmonary function test", "Admissions with a COPD code in 2024 (weighted)",
+                "Readmission within 30 days, and deaths among the admissions of the sample", "Hospital patients with hypertension, and with three or more of five conditions",
+                "Admissions of the hospital claims that name a hospital as the referring facility, and referrals inside the district of residence",
+                "Verified amount of hospital claims in 2024 and from 2015 to 2024", "Share of the amount carried by the costliest 10% of the patients",
+                "Cumulative rate per 1,000 members: non-workers against the subsidised segment of regional budgets", "Adult smoking in the community: SKI 2023, men and women"),
+  Value = c(paste0(N$y24$text, " and ", N$y15$text), paste0(N$rate24$text, " and ", N$rate15$text), paste0(N$n_cohort$text, " and ", N$wt_cohort$text),
+            paste0(N$cov_fkrtl_only$text, ", ", N$cov_fktp_only$text, " and ", N$cov_both$text), N$spiro_pct$text, N$adm24$text,
+            paste0(N$readm30$text, " and ", N$cfr_all$text), paste0(N$ht$text, " and ", N$mc3$text), paste0(N$ref_hosp$text, " and ", N$ref_same$text),
+            paste0("IDR ", N$cost24$text, " billion and IDR ", N$cost_all$text, " billion"), N$par10$text,
+            paste0(N$seg_nonw$text, " against ", N$seg_apbd$text), paste0(N$smk23$text, ": ", N$smk23_m$text, " and ", N$smk23_f$text)),
+  check.names = FALSE))
+```
+
+*Note.* Patient counts cover unique persons in a year or in the cohort. PSTV15 is the weight, and amounts are nominal. The verified amount is the amount of hospital claims verified by BPJS Kesehatan (FKL48). *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; Riskesdas 2018 and SKI 2023; ARC analysis.
+
+## RQ1: How many patients does JKN serve, and who and where are the patients? {#sec-rq1}
+
+### Patients served per year {#sec-rq1-trend}
+
+**The weighted number of patients served rose `r N$fold$text`-fold from 2015 to 2024, with a fall in 2020 and 2021.** The count reached `r N$y19$text` in 2019, fell by `r N$drop20$text` to `r N$y20$text` in 2020 and stood at `r N$y21$text` in 2021. The count then rose to `r N$y22$text` in 2022, `r N$y23$text` in 2023 and `r N$y24$text` in 2024 (@fig-prev-year and @tbl-prev-year). The regular sample counted `r N$raw15$text` patients in 2015 and `r N$raw24$text` in 2024. The pattern agrees with H1.
+
+```{r}
+#| label: fig-prev-year
+#| fig-cap: "**Patients served per year.** Unit: unique patients (thousands). The years 2020 and 2021 fall in the COVID-19 pandemic. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: COPD patients served per year (national projection).
+# Reads A$prev_year_total (frozen bundle, loaded above). Numbers shown are written to outputs/tables/03_prevalensi_terlayani_thn.csv.
+d <- A$prev_year_total
+addXL("03_prevalensi_terlayani_thn", d)
+ggplot(d, aes(yr, wt_pts)) +
+  geom_col(fill=NAVY, width=.7) +
+  geom_text(aes(label=fmt(wt_pts/1e3)), vjust=-0.5, size=3, color=NAVY) +
+  scale_y_continuous(labels=function(x) fmt(x/1e3), expand=expansion(c(0,.12))) + yrx() +
+  labs(title="COPD patients served per year (national projection)",
+       subtitle="Thousands of unique patients with COPD claims (J40-J44); 2020-2021 affected by COVID-19 pandemic",
+       x=NULL, y="Patients (thousands, weighted)", caption=CAP) + th()
+```
+
+**The annual rate increased less than the number of patients, from `r N$rate15$text` to `r N$rate24$text` per 100,000 members, because JKN membership grew.** Membership grew from `r N$mem15$text` in 2015 to `r N$mem24$text` in 2024, a `r N$memfold$text`-fold rise against `r N$fold$text`-fold for patients, so the annual rate rose `r N$ratefold$text`-fold (@fig-sr-year and @tbl-sr-year). The annual rate fell from `r N$rate19$text` in 2019 to `r N$rate21$text` in 2021 and exceeded the 2019 level in 2024.
+
+```{r}
+#| label: fig-sr-year
+#| fig-cap: "**Annual rate of patients served per 100,000 JKN members.** Unit: per 100,000 members in the year. The denominator is the number of JKN members of each year. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: COPD served rate per 100,000 JKN members per year.
+# Reads A$served_rate_year (frozen bundle, loaded above).
+d <- A$served_rate_year
+ggplot(d, aes(yr, rate_per100k)) +
+  geom_col(fill=TEAL, width=.7) +
+  geom_text(aes(label=sprintf("%.0f",rate_per100k)), vjust=-0.5, size=3, color=NAVY) +
+  scale_y_continuous(expand=expansion(c(0,.12))) + yrx() +
+  labs(title="COPD served rate per 100,000 JKN members per year",
+       subtitle="Denominator = national JKN members (DJSN); weighted served patients per 100k",
+       x=NULL, y="Per 100,000 members", caption=CAP) + th()
+```
+
+**The number of patients first recorded in a year fell in 2020 and 2021 and rose to `r N$new24$text` in 2024.** The count was `r N$new19$text` in 2019 and `r N$new21$text` in 2021 (@fig-incidence and @tbl-incidence). The 2016 count includes patients ill before 2016. The count measures first appearances in claims and cannot establish disease incidence.
+
+```{r}
+#| label: fig-incidence
+#| fig-cap: "**Patients first recorded in the claims, by year.** Unit: unique patients (thousands). A patient counts once, in the first year of a COPD claim. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: Served COPD incidence (new) per year (national projection).
+# Reads A$incidence (frozen bundle, loaded above). Numbers shown are written to outputs/tables/04_insidensi_terlayani.csv.
+d <- A$incidence
+addXL("04_insidensi_terlayani", d)
+ggplot(d, aes(yr, wt_new)) +
+  geom_area(fill=BLUE, alpha=.25) + geom_line(color=BLUE, linewidth=1) +
+  geom_point(color=NAVY, size=2) +
+  scale_y_continuous(labels=function(x) fmt(x/1e3), limits=c(0,NA), expand=expansion(c(0,.1))) + yrx() +
+  labs(title="Served COPD incidence (new) per year (national projection)",
+       subtitle="Patients first appearing with a COPD claim in that year (thousands)",
+       x=NULL, y="Patients first recorded (thousands, weighted)", caption=CAP) + th()
+```
+
+**The group coded J44 grew from `r N$j44_15$text` patients in 2015 to `r N$j44_24$text` in 2024 and became the majority of patients served in 2024.** The group coded J44 accounted for `r N$j44s_15$text` in 2015 and `r N$j44s_24$text` in 2024, while the group coded J40 accounted for `r N$j40s_24$text` in 2024 (@fig-prev-grp and @tbl-prev-grp).
+
+```{r}
+#| label: fig-prev-grp
+#| fig-cap: "**Patients served per year, by diagnostic group.** Unit: unique patients (thousands); a patient belongs to the group of highest rank in the year. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: Diagnostic group composition per year.
+# Reads A$prev_year (frozen bundle, loaded above).
+d <- A$prev_year
+ggplot(d, aes(yr, wt_pts, fill=grp)) +
+  geom_col(width=.7) +
+  scale_fill_manual(values=GRP_COLS, name=NULL) +
+  scale_y_continuous(labels=function(x) fmt(x/1e3), expand=expansion(c(0,.08))) + yrx() +
+  labs(title="Diagnostic group composition per year",
+       subtitle="J44 (COPD), J43 (emphysema), J41-J42 (chronic bronchitis), J40 (bronchitis NOS) (thousands)",
+       x=NULL, y="Patients (thousands, weighted)", caption=CAP) + th() +
+  guides(fill=guide_legend(nrow=1))
+```
+
+### Age, sex and region of the patients {#sec-rq1-who}
+
+**Patients are older than members and more often men.** Men make up `r N$male$text` of patients and `r N$mem_male$text` of members. Adults aged 55 years or more account for `r N$age55$text` of patients and `r N$mem55$text` of members, while below 40 years the shares are `r N$age_u40$text` and `r N$mem_u40$text`, respectively (@fig-age-dist, @fig-sex-dist, @fig-age-sex and @tbl-table1). Hospital patients are older than primary care patients, with `r N$hosp65$text` of hospital patients and `r N$fktp65$text` of primary care patients aged 65 years or more. The pattern agrees with H1. Among patients below 40 years, `r N$u40_j40$text` belong to the group coded J40.
+
+```{r}
+#| label: fig-age-dist
+#| fig-cap: "**Age distribution of the patients.** Unit: unique patients (thousands); the age is the age in the first year of the patient in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: Age distribution of COPD patients (national projection).
+# Reads A$age_dist (frozen bundle, loaded above). Numbers shown are written to outputs/tables/07_distribusi_usia.csv.
+d <- A$age_dist
+addXL("07_distribusi_usia", d)
+ggplot(d, aes(age_kat, wt_pts, fill=age_kat)) +
+  geom_col(width=.7, show.legend=FALSE) +
+  geom_text(aes(label=sprintf("%.1f%%",pct)), vjust=-0.5, size=3.2, color=NAVY) +
+  scale_fill_manual(values=COLS6) +
+  scale_y_continuous(labels=function(x) fmt(x/1e3), expand=expansion(c(0,.12))) +
+  labs(title="Age distribution of COPD patients (national projection)",
+       subtitle="COPD is concentrated in older ages, consistent with cumulative exposure burden",
+       x="Age group (years)", y="Patients (thousands, weighted)", caption=CAP) + th()
+```
+
+```{r}
+#| label: fig-sex-dist
+#| fig-cap: "**Sex distribution of the patients.** Unit: share of unique patients (per cent). Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 5.5
+# Figure: Sex distribution of COPD patients.
+# Reads A$sex_dist (frozen bundle, loaded above). Numbers shown are written to outputs/tables/08_distribusi_seks.csv.
+d <- A$sex_dist
+addXL("08_distribusi_seks", d)
+ggplot(d, aes(x="", wt_pts, fill=sex_lab)) +
+  geom_col(width=1) + coord_polar("y") +
+  geom_text(aes(label=sprintf("%s\n%.1f%%",sex_lab,pct)),
+            position=position_stack(vjust=.5), size=3.6, color="white", fontface="bold") +
+  scale_fill_manual(values=c("Male"=NAVY,"Female"=AMBER), name=NULL) +
+  labs(title="Sex distribution of COPD patients",
+       subtitle="Male predominance consistent with higher smoking burden", caption=wrapcap(CAP)) +
+  theme_void(base_size=12) + theme(legend.position="bottom",
+    plot.title=element_text(color=NAVY,face="bold",family="serif",size=13),
+    plot.subtitle=element_text(color=GREY,size=10), plot.caption=element_text(color=GREY,size=8,hjust=0))
+```
+
+```{r}
+#| label: fig-age-sex
+#| fig-cap: "**Age composition of the patients, by sex.** Unit: unique patients (thousands). Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: Age composition by sex.
+# Reads A$age_sex (frozen bundle, loaded above).
+d <- A$age_sex
+ggplot(d, aes(age_kat, wt_pts, fill=sex_lab)) +
+  geom_col(position="dodge", width=.7) +
+  scale_fill_manual(values=c("Male"=NAVY,"Female"=AMBER), name=NULL) +
+  scale_y_continuous(labels=function(x) fmt(x/1e3), expand=expansion(c(0,.08))) +
+  labs(title="Age composition by sex",
+       subtitle="Unique patients (thousands, weighted) per age x sex cell", x="Age group (years)",
+       y="Patients (thousands, weighted)", caption=CAP) + th() + guides(fill=guide_legend(nrow=1))
+```
+
+```{r}
+#| label: tbl-table1
+#| tbl-cap: "Characteristics of the patients in primary care and in hospital, against all JKN members. Unit: weighted per cent within each column."
+# Table: Characteristics of COPD patients by service point (weighted percent).
+# Reads A$table1, A$table1_n (frozen bundle, loaded above). Numbers shown are written to outputs/tables/34_tabel1_karakteristik.csv.
+t1 <- A$table1 |> mutate(across(c(FKTP,FKRTL,Overall,GeneralPop), ~ifelse(is.na(.x),"-",sprintf("%.1f",.x))))
+addXL("34_tabel1_karakteristik", A$table1)
+gt(t1, groupname_col="char") |> gfmt()  |>
+  gt::cols_label(level="", FKTP="FKTP %", FKRTL="FKRTL %", Overall="Overall %", GeneralPop="General population %") 
+```
+
+*Note.* The weighted patient counts in FKTP, FKRTL and Overall are `r fmt(A$table1_n$wt[1])`, `r fmt(A$table1_n$wt[2])` and `r fmt(A$table1_n$wt[3])`, respectively. The weighted member count is `r fmt(A$table1_n$wt[4])`. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44; weighted by PSTV15.
+
+**Java accounts for `r N$java_pts$text` of patients and `r N$java_mem$text` of members; Sumatra accounts for `r N$sum_pts$text` and `r N$sum_mem$text`, and Maluku and Papua for `r N$mal_pts$text` and `r N$mal_mem$text`, respectively.** The shares of patients are `r N$sul_pts$text` in Sulawesi, `r N$kal_pts$text` in Kalimantan and `r N$bali_pts$text` in Bali and Nusa Tenggara (@fig-geo-island and @tbl-geo-island). West Java, Central Java and East Java together account for `r N$top3_prov$text` of patients (@fig-geo-prov and @tbl-geo-prov).
+
+```{r}
+#| label: fig-geo-island
+#| fig-cap: "**Patients served, by island of residence.** Unit: unique patients (thousands) and share of the national total. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: COPD patients served by island (national projection).
+# Reads A$geo_island (frozen bundle, loaded above). Numbers shown are written to outputs/tables/05_geo_pulau.csv.
+d <- A$geo_island
+addXL("05_geo_pulau", d)
+ggplot(d, aes(reorder(island,wt_pts), wt_pts, fill=island)) +
+  geom_col(width=.7, show.legend=FALSE) +
+  geom_text(aes(label=sprintf("%.1f%%",pct)), hjust=-0.1, size=3, color=NAVY) +
+  scale_fill_manual(values=rep(COLS6, 3)) +
+  scale_y_continuous(labels=function(x) fmt(x/1e3), expand=expansion(c(0,.15))) +
+  coord_flip() +
+  labs(title="COPD patients served by island (national projection)",
+       subtitle="Thousands of unique patients; percentage of national total", x=NULL,
+       y="Patients (thousands, weighted)", caption=CAP) + th()
+```
+
+```{r}
+#| label: fig-geo-prov
+#| fig-cap: "**The 15 provinces with the most patients served.** Unit: unique patients (thousands); the colour marks the island. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 7
+# Figure: 15 provinces with the highest number of served COPD patients.
+# Reads A$geo_prov (frozen bundle, loaded above). Numbers shown are written to outputs/tables/06_geo_provinsi.csv.
+d <- A$geo_prov |> filter(prov_name!="Unknown") |> head(15)
+addXL("06_geo_provinsi", A$geo_prov |> filter(prov_name!="Unknown"))
+ggplot(d, aes(reorder(prov_name,wt_pts), wt_pts, fill=island)) +
+  geom_col(width=.72) +
+  scale_fill_manual(values=COLS6, name=NULL) +
+  scale_y_continuous(labels=function(x) fmt(x/1e3), expand=expansion(c(0,.1))) +
+  coord_flip() +
+  labs(title="15 provinces with the highest number of served COPD patients",
+       subtitle="Thousands of unique patients (weighted); colour = island", x=NULL,
+       y="Patients (thousands, weighted)", caption=CAP) + th() + guides(fill=guide_legend(nrow=1))
+```
+
+## RQ2: How do the patients use primary care and hospital care, and how often is lung function tested? {#sec-rq2}
+
+### Levels of care {#sec-rq2-levels}
+
+**More than half of the patients appear only in hospital claims: `r N$cov_fkrtl_only$text` were seen in hospital only, `r N$cov_fktp_only$text` in primary care only and `r N$cov_both$text` at both levels.** A primary care contact counts only when the record's diagnosis is J40 to J44, so a patient seen only in hospital may also have used primary care under another diagnosis code (@tbl-levels-care). The share of patients seen in hospital only agrees with H2. Pulmonary function testing is rare, so many primary care facilities may be unable to confirm COPD, and referral to hospital may be the usual route to diagnosis; the claims do not show the reason. The referral-back programme is intended to support the other part of the pathway, the return of stable patients from hospital to primary care [@bpjs2024]. The available fields show the referral source for a hospital claim (@sec-rq5) but do not show whether a patient was referred back. The programme's reach therefore cannot be measured.
+
+```{r}
+#| label: tbl-levels-care
+#| tbl-cap: "Levels of care used by the patients. Unit: unique patients."
+# Table: Levels of care used by COPD patients.
+# Reads A$coverage (frozen bundle, loaded above). Numbers shown are written to outputs/tables/41_levels_of_care.csv.
+tt <- A$coverage |> transmute(
+  `Levels of care used` = grpc, `Patients (sample)` = fmt(raw),
+  `Patients (weighted)` = fmt(wt), `Percent (weighted)` = sprintf("%.1f%%", pct)
+)
+addXL("41_levels_of_care", A$coverage)
+lv <- setNames(A$coverage$pct, as.character(A$coverage$grpc))
+gt(tt) |> gfmt()   
+```
+
+*Note.* A primary care contact counts only with a diagnosis of J40 to J44 in field FKP15, and each patient counts once. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15, the national projection of JKN members.
+
+**Visits at every level rose faster than the number of patients, and hospital outpatient care accounted for `r N$visit_out24$text` of the visits in 2024.** Weighted visits per patient served increased from `r N$vpp15$text` in 2015 to `r N$vpp24$text` in 2024. Of the visits in 2024, primary care accounted for `r N$visit_fktp24$text` and admissions for `r N$visit_inp24$text`. From 2015 to 2024, primary care visits rose `r N$visit_fold_fktp$text`-fold, hospital outpatient visits rose `r N$visit_fold_out$text`-fold and admissions rose `r N$visit_fold_inp$text`-fold (@fig-util and @tbl-util).
+
+```{r}
+#| label: fig-util
+#| fig-cap: "**Visits per year, by level of care.** Unit: visits (thousands); a visit is one claim row. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: Visit volume per service level per year.
+# Reads A$util_year (frozen bundle, loaded above). Numbers shown are written to outputs/tables/14_utilisasi_level.csv.
+d <- A$util_year
+addXL("14_utilisasi_level", d)
+ggplot(d, aes(yr, wt_visits, color=level)) +
+  geom_line(linewidth=1) + geom_point(size=1.8) +
+  scale_color_manual(values=LVL_COLS, name=NULL) +
+  scale_y_continuous(labels=function(x) fmt(x/1e3), limits=c(0,NA), expand=expansion(c(0,.08))) + yrx() +
+  labs(title="Visit volume per service level per year",
+       subtitle="FKTP, FKRTL outpatient, FKRTL inpatient (thousands of visits, weighted)", x=NULL,
+       y="Visits (thousands, weighted)", caption=CAP) + th() + guides(color=guide_legend(nrow=1))
+```
+
+### Lung function tests and severity {#sec-rq2-spirometry}
+
+**Only `r N$spiro_pct$text` of the `r N$n_fkrtl_pts$text` hospital patients had a claim for a pulmonary function test, so the claims rarely show that the COPD diagnosis rests on a test.** The sample contains no test claim for 2015 or 2016. Test claims in the sample rose from `r N$spiro17$text` in 2017 to `r N$spiro24$text` in 2024, with the 2024 claims from `r N$spiro_pts24$text` patients (@fig-spiro and @tbl-spiro). The pattern agrees with H2. The analysis excludes tests paid outside hospital claims, so the share is a lower bound for testing. The claims contain no test results.
+
+```{r}
+#| label: fig-spiro
+#| fig-cap: "**Pulmonary function test claims per year.** Unit: claims of the sample; the package of the hospital claim names the test (a proxy for spirometry). Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: Pulmonary function test claims per year (spirometry proxy, INA-CBG).
+# Reads A$spiro_coverage, A$spiro_year (frozen bundle, loaded above). Numbers shown are written to outputs/tables/10_spirometri_proxy.csv.
+d <- A$spiro_year
+addXL("10_spirometri_proxy", d)
+ggplot(d, aes(yr, raw_spiro)) +
+  geom_col(fill=PURPLE, width=.7) +
+  geom_text(aes(label=fmt(raw_spiro)), vjust=-0.5, size=3, color=NAVY) +
+  scale_y_continuous(expand=expansion(c(0,.12))) + yrx() +
+  labs(title="Pulmonary function test claims per year (spirometry proxy, INA-CBG)",
+       subtitle=sprintf("Only %.0f%% of the COPD patients with hospital claims ever had a pulmonary function test claim, objective diagnosis gap", A$spiro_coverage$pct),
+       x=NULL, y="Pulmonary function test claims (sample)", caption=CAP) + th()
+```
+
+**The severity tag of the INA-CBG package marks only `r N$sev_cover$text` of the hospital patients, and `r N$sev_mild$text` of the patients with a tag are mild.** Of the `r N$n_sev$text` patients with a tag, the tag classifies `r N$sev_mod$text` as moderate and `r N$sev_sev$text` as severe (@fig-sev and @tbl-sev). The administrative tag provides no clinical stage.
+
+```{r}
+#| label: fig-sev
+#| fig-cap: "**Severity of COPD by the INA-CBG tag.** Unit: share of the patients with a COPD severity tag (per cent); an administrative proxy. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 5.5
+# Figure: COPD severity by INA-CBG tag (administrative proxy).
+# Reads A$cbg_sev_dist (frozen bundle, loaded above). Numbers shown are written to outputs/tables/09_severitas_cbg.csv.
+d <- A$cbg_sev_dist
+addXL("09_severitas_cbg", d)
+ggplot(d, aes(reorder(severity,wt_pts), wt_pts, fill=severity)) +
+  geom_col(width=.65, show.legend=FALSE) +
+  geom_text(aes(label=sprintf("%.1f%%",pct)), hjust=-0.1, size=3.4, color=NAVY) +
+  scale_fill_manual(values=SEV_COLS) +
+  scale_y_continuous(labels=function(x) fmt(x/1e3), expand=expansion(c(0,.18))) + coord_flip() +
+  labs(title="COPD severity by INA-CBG tag (administrative proxy)",
+       subtitle="Only patients with a COPD CBG with severity; majority classified as mild",
+       x=NULL, y="Patients (thousands, weighted)", caption=CAP) + th()
+```
+
+## RQ3: How often are the patients admitted, readmitted, and how many die in hospital? {#sec-rq3}
+
+### Admissions and the length of stay {#sec-rq3-admissions}
+
+**Admissions with a COPD code rose from `r N$adm15$text` in 2015 to `r N$adm24$text` in 2024 (weighted), with a fall in 2020 and 2021.** The count was `r N$adm19$text` in 2019 and `r N$adm21$text` in 2021 (@fig-exac-adm and @tbl-exac-adm). In the sample, `r N$adm_pts$text` of the cohort patients and `r N$adm_hosp$text` of the hospital patients were admitted at least once (@fig-exac-prev and @tbl-exac-prev). Admissions account for a minority of hospital visits, with inpatient claims making up `r N$inp_visit_share$text` of weighted hospital visits (@fig-setting and @tbl-setting). The analysis uses the count of admissions with a COPD code as a proxy for worsening of the disease, but claims cannot distinguish admissions for COPD from admissions with a secondary COPD code.
+
+```{r}
+#| label: fig-exac-adm
+#| fig-cap: "**Admissions with a COPD code per year.** Unit: admissions (thousands, weighted); a proxy for a worsening of the disease and for an avoidable admission. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: COPD exacerbation inpatient admissions per year (ACSC, preventable).
+# Reads A$exac_admit_year (frozen bundle, loaded above). Numbers shown are written to outputs/tables/11_admisi_eksaserbasi.csv.
+d <- A$exac_admit_year
+addXL("11_admisi_eksaserbasi", d)
+ggplot(d, aes(yr, wt_adm)) +
+  geom_col(fill=RED, width=.7) +
+  geom_text(aes(label=fmt(wt_adm/1e3)), vjust=-0.5, size=3, color=RED) +
+  scale_y_continuous(labels=function(x) fmt(x/1e3), expand=expansion(c(0,.12))) + yrx() +
+  labs(title="COPD exacerbation inpatient admissions per year (ACSC, preventable)",
+       subtitle="National projection (thousands of admissions); decline 2020-2021 reflects pandemic disruption",
+       x=NULL, y="Admissions (thousands, weighted)", caption=CAP) + th()
+```
+
+```{r}
+#| label: fig-exac-prev
+#| fig-cap: "**Patients with at least one admission per year.** Unit: unique patients (thousands, weighted). Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: Patients with >=1 exacerbation admission per year.
+# Reads A$exac_prev_year (frozen bundle, loaded above).
+d <- A$exac_prev_year
+ggplot(d, aes(yr, wt_pts)) +
+  geom_area(fill=AMBER, alpha=.3) + geom_line(color=ORANGE, linewidth=1) + geom_point(color=RED, size=2) +
+  scale_y_continuous(labels=function(x) fmt(x/1e3), limits=c(0,NA), expand=expansion(c(0,.1))) + yrx() +
+  labs(title="Patients with >=1 exacerbation admission per year",
+       subtitle="National projection (thousands of unique patients)", x=NULL,
+       y="Patients (thousands, weighted)", caption=CAP) + th()
+```
+
+```{r}
+#| label: fig-setting
+#| fig-cap: "**Hospital visits, outpatient and inpatient.** Unit: visits (thousands, weighted); the ten years together. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 5.5
+# Figure: Volume of FKRTL visits: outpatient vs inpatient.
+# Reads A$setting_split (frozen bundle, loaded above). Numbers shown are written to outputs/tables/13_setting_rj_ri.csv.
+d <- A$setting_split
+addXL("13_setting_rj_ri", d)
+ggplot(d, aes(reorder(setting,wt), wt, fill=setting)) +
+  geom_col(width=.6, show.legend=FALSE) +
+  geom_text(aes(label=fmt(wt/1e3)), hjust=-0.1, size=3.4, color=NAVY) +
+  scale_fill_manual(values=c("Outpatient (RJTL)"=BLUE,"Inpatient (RITL)"=NAVY)) +
+  scale_y_continuous(labels=function(x) fmt(x/1e3), expand=expansion(c(0,.15))) + coord_flip() +
+  labs(title="Volume of FKRTL visits: outpatient vs inpatient",
+       subtitle="Thousands of visits/claims (weighted)", x=NULL, y="Visits (thousands, weighted)",
+       caption=CAP) + th()
+```
+
+**The mean stay was `r N$los_j43$text` days for patients with emphysema and `r N$los_j44$text` days for the group coded J44, compared with `r N$los_j40$text` days for the group coded J40.** The median stay was `r N$los_med$text` days in every group (@fig-los and @tbl-los). The mean stay was longest in class A hospitals, at `r N$los_A$text` days, and shortest in class D hospitals, at `r N$los_D$text` days (@fig-los-class and @tbl-los-class). Private facilities accounted for `r N$own_priv$text` of hospital visits and public facilities for `r N$own_pub$text`. The share of visits starting in the emergency unit fell from `r N$igd15$text` in 2015 to `r N$igd24$text` in 2024 (@fig-owner and @tbl-owner).
+
+```{r}
+#| label: fig-los
+#| fig-cap: "**Mean length of stay in hospital, by diagnostic group.** Unit: days; the bar is the mean and the line is the interquartile range. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: Mean length of stay (LOS) by diagnostic group.
+# Reads A$los (frozen bundle, loaded above). Numbers shown are written to outputs/tables/12_los_kelompok.csv.
+d <- A$los |> filter(!is.na(grp), n_inp>=30)
+addXL("12_los_kelompok", d)
+ggplot(d, aes(reorder(grp,mean_los), mean_los, fill=grp)) +
+  geom_col(width=.65, show.legend=FALSE) +
+  geom_errorbar(aes(ymin=q1,ymax=q3), width=.2, color=GREY) +
+  geom_text(aes(y=q3, label=sprintf("%.1f",mean_los)), hjust=-0.15, size=3.2, color=NAVY) +
+  scale_fill_manual(values=GRP_COLS) +
+  scale_y_continuous(expand=expansion(c(0,.2)), limits=c(0,NA)) + coord_flip() +
+  labs(title="Mean length of stay (LOS) by diagnostic group",
+       subtitle="COPD inpatient episodes; bar = mean, line = IQR (days)", x=NULL,
+       y="Mean LOS (days)", caption=CAP) + th()
+```
+
+```{r}
+#| label: fig-los-class
+#| fig-cap: "**Mean length of stay in hospital, by class of hospital.** Unit: days. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: Mean length of stay by hospital class.
+# Reads A$los_class (frozen bundle, loaded above).
+d <- A$los_class |> filter(n_inp>=30)
+ggplot(d, aes(reorder(kelas_rs,mean_los), mean_los, fill=kelas_rs)) +
+  geom_col(width=.65, show.legend=FALSE) +
+  geom_text(aes(label=sprintf("%.1f",mean_los)), hjust=-0.15, size=3.2, color=NAVY) +
+  scale_fill_manual(values=rep(COLS6,2)) +
+  scale_y_continuous(expand=expansion(c(0,.18)), limits=c(0,NA)) + coord_flip() +
+  labs(title="Mean length of stay by hospital class", subtitle="COPD inpatient episodes (days)",
+       x=NULL, y="Mean LOS (days)", caption=CAP) + th()
+```
+
+```{r}
+#| label: fig-owner
+#| fig-cap: "**Hospital visits by ownership of the facility, and the share of the visits that start in the emergency unit.** Unit: visits (thousands, weighted) and per cent of the visits of the year. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 5.5
+# Figure: Facility ownership (FKRTL claims).
+# Reads A$emergency_year, A$ownership (frozen bundle, loaded above).
+d <- A$ownership
+ig <- A$emergency_year
+p1 <- ggplot(d, aes(reorder(owner,wt), wt, fill=owner)) +
+  geom_col(width=.6, show.legend=FALSE) +
+  geom_text(aes(label=fmt(wt/1e3)), hjust=-0.1, size=3, color=NAVY) +
+  scale_fill_manual(values=c("Public"=NAVY,"Private"=TEAL,"Other"=GREY)) +
+  scale_y_continuous(labels=function(x) fmt(x/1e3), expand=expansion(c(0,.18))) + coord_flip() +
+  ggplot2::labs(title="Facility ownership (FKRTL claims)", x=NULL, y="Visits (thousands)", caption=NULL) + th(10)
+p2 <- ggplot(ig, aes(yr, pct_igd)) + geom_col(fill=ORANGE, width=.7) +
+  geom_text(aes(label=sprintf("%.0f%%",pct_igd)), vjust=-0.4, size=2.7, color=NAVY) +
+  scale_y_continuous(expand=expansion(c(0,.12))) + yrx() +
+  ggplot2::labs(title="Share of visits that start in the emergency unit", x=NULL, y="% of visits", caption=NULL) + th(10)
+p1 + p2
+
+```
+
+### Readmission and deaths in hospital {#sec-rq3-outcomes}
+
+**Of the admissions, `r N$readm30$text` were followed by another admission within 30 days and `r N$readm90$text` within 90 days.** The 30-day share was `r N$readm18$text` in 2018 and `r N$readm24$text` in 2024 (@fig-readmit-year and @tbl-readmit). The final-year share is a lower bound because follow-up ends with the sample. A study of Medicare claims in the United States found a 30-day share of `r N$shah_readm$text` [@shah2015]. The pattern agrees with H3, and the claims cannot show whether a readmission was avoidable.
+
+```{r}
+#| label: fig-readmit-year
+#| fig-cap: "**Readmission within 30 days, by year of the first admission.** Unit: per cent of the admissions of the year. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: 30-day COPD inpatient readmission per year.
+# Reads A$readmit_year (frozen bundle, loaded above). Numbers shown are written to outputs/tables/16_readmisi_30hr.csv.
+d <- A$readmit_year |> filter(n_index>=30)
+addXL("16_readmisi_30hr", d)
+ggplot(d, aes(yr, pct_30d)) +
+  geom_col(fill=RED, width=.7) +
+  geom_text(aes(label=sprintf("%.1f%%",pct_30d)), vjust=-0.5, size=3, color=RED) +
+  scale_y_continuous(expand=expansion(c(0,.15)), limits=c(0,NA)) + yrx() +
+  labs(title="30-day COPD inpatient readmission per year",
+       subtitle="Percentage of index admissions followed by another COPD inpatient stay within 30 days",
+       x=NULL, y="% readmitted within 30 days", caption=CAP) + th()
+```
+
+**Of the `r N$n_adm$text` admissions in the sample, `r N$cfr_all$text` ended in death, and the share rises with age from `r N$cfr_u40$text` below 40 years to `r N$cfr75$text` at 75 years or more.** The share was `r N$cfr4054$text` at ages 40 to 54, `r N$cfr5564$text` at 55 to 64 and `r N$cfr6574$text` at 65 to 74 (@fig-cfr-age and @tbl-cfr-age). The pattern agrees with H3. The yearly estimate, weighted deaths divided by weighted admissions, fell from `r N$cfr_y15$text` in 2015 to `r N$cfr_y24$text` in 2024 (@fig-cfr-year and @tbl-cfr-year). The yearly estimate counts every death recorded on a hospital claim and uses weights, so the estimate differs from the sample share (`r N$cfr_s24$text` in 2024); the paper reads the direction of the series, not the level. The claims contain no cause of death, and deaths outside hospital leave no hospital claim.
+
+```{r}
+#| label: fig-cfr-age
+#| fig-cap: "**Deaths in hospital, by age.** Unit: per cent of the admissions of the age group (sample); death is the status at discharge. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: COPD inpatient mortality (CFR) by age.
+# Reads A$cfr_age (frozen bundle, loaded above). Numbers shown are written to outputs/tables/18_cfr_usia.csv.
+d <- A$cfr_age |> mutate(age_band=factor(age_band, levels=c("<40","40-54","55-64","65-74",">=75")))
+addXL("18_cfr_usia", d)
+ggplot(d, aes(age_band, cfr_pct, fill=age_band)) +
+  geom_col(width=.7, show.legend=FALSE) +
+  geom_text(aes(label=sprintf("%.1f%%",cfr_pct)), vjust=-0.5, size=3.2, color=NAVY) +
+  scale_fill_manual(values=c(TEAL, BLUE, AMBER, ORANGE, RED)) +
+  scale_y_continuous(expand=expansion(c(0,.15)), limits=c(0,NA)) +
+  labs(title="COPD inpatient mortality (CFR) by age",
+       subtitle="Percentage of COPD inpatient episodes ending in death (FKL14=3)",
+       x="Age group (years)", y="CFR (%)", caption=CAP) + th()
+```
+
+```{r}
+#| label: fig-cfr-year
+#| fig-cap: "**Deaths in hospital, by year.** Unit: per cent of the weighted admissions of the year. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: COPD inpatient mortality per year (estimated CFR).
+# Reads A$mort_inhosp, A$util_year (frozen bundle, loaded above). Numbers shown are written to outputs/tables/19_cfr_tahun.csv.
+mi <- A$mort_inhosp
+ut <- A$util_year |> filter(lvl=="fkrtl_inp") |> transmute(yr, n_inp_wt=wt_visits)
+d <- mi |> left_join(ut, by="yr") |> mutate(cfr=round(100*wt_deaths/n_inp_wt,2))
+addXL("19_cfr_tahun", d)
+ggplot(d, aes(yr, cfr)) +
+  geom_line(color=RED, linewidth=1) + geom_point(color=NAVY, size=2) +
+  geom_text(aes(label=sprintf("%.1f",cfr)), vjust=-0.8, size=2.8, color=NAVY) +
+  scale_y_continuous(expand=expansion(c(0,.15)), limits=c(0,NA)) + yrx() +
+  labs(title="COPD inpatient mortality per year (estimated CFR)",
+       subtitle="Weighted inpatient deaths divided by weighted inpatient volume", x=NULL,
+       y="CFR (%)", caption=CAP) + th()
+```
+
+**Every admission is counted as a worsening of the disease, so the comparison of the deaths by type of admission has one group.** Of the `r N$n_adm$text` admissions in the group, `r N$cfr_all$text` ended in death (@fig-cfr-exac and @tbl-cfr-exac). The exhibit is included for completeness and @sec-limitations describes the limitation.
+
+```{r}
+#| label: fig-cfr-exac
+#| fig-cap: "**Deaths in hospital, by type of admission.** Unit: per cent of the admissions (sample); every admission with a COPD code is counted as one type. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 5
+# Figure: CFR by COPD admission type.
+# Reads A$cfr_exac (frozen bundle, loaded above).
+d <- A$cfr_exac
+ggplot(d, aes(reorder(grp,cfr_pct), cfr_pct, fill=grp)) +
+  geom_col(width=.55, show.legend=FALSE) +
+  geom_text(aes(label=sprintf("%.2f%%",cfr_pct)), hjust=-0.1, size=3.2, color=NAVY) +
+  scale_fill_manual(values=c(RED,NAVY)) +
+  scale_y_continuous(expand=expansion(c(0,.2)), limits=c(0,NA)) + coord_flip() +
+  labs(title="CFR by COPD admission type", subtitle="Exacerbation/ACSC vs other COPD inpatient stay",
+       x=NULL, y="CFR (%)", caption=CAP) + th()
+```
+
+## RQ4: Which other conditions do the patients carry? {#sec-rq4}
+
+**Hypertension is recorded for `r N$ht$text` of the hospital patients and pneumonia for `r N$pneu$text`.** Tuberculosis is recorded for `r N$tb$text`, heart failure for `r N$hf$text`, ischaemic heart disease for `r N$ihd$text` and diabetes for `r N$dm$text` (@fig-comorbid and @tbl-comorbid). The denominator is the `r N$n_fkrtl_pts$text` patients with a hospital claim because diagnosis fields come from hospital claims. The `r N$n_fktp_only$text` patients seen in primary care only are excluded. The pattern agrees with H4.
+
+```{r}
+#| label: fig-comorbid
+#| fig-cap: "**Conditions recorded in the hospital claims of the patients.** Unit: per cent of the hospital patients; the conditions are read from the main and the secondary diagnosis fields. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6.5
+# Figure: Recorded comorbidities in COPD patients (ICD-10).
+# Reads A$comorbid (frozen bundle, loaded above). Numbers shown are written to outputs/tables/21_komorbiditas.csv.
+d <- A$comorbid
+addXL("21_komorbiditas", d)
+ggplot(d, aes(reorder(komorbid,pct), pct, fill=pct)) +
+  geom_col(width=.7) +
+  geom_text(aes(label=sprintf("%.1f%%",pct)), hjust=-0.12, size=3.2, color=NAVY) +
+  scale_fill_gradient(low=BLUE, high=RED, guide="none") +
+  scale_y_continuous(expand=expansion(c(0,.15)), limits=c(0,NA)) + coord_flip() +
+  labs(title="Recorded comorbidities in COPD patients (ICD-10)",
+       subtitle=sprintf("Percentage of the %s COPD patients with hospital (FKRTL) claims who have a claim with the comorbidity (FKL15A + SDX)", fmt(A$n_fkrtl_pts)), x=NULL,
+       y="% of COPD patients with hospital claims", caption=CAP) + th()
+```
+
+**Of the hospital patients, `r N$mc0$text` carry none of five conditions, `r N$mc1$text` carry one, `r N$mc2$text` carry two and `r N$mc3$text` carry three or more.** The five conditions are hypertension, ischaemic heart disease, heart failure, diabetes and pneumonia. A missing diagnosis field counts as no diagnosis (@fig-comorbid-count and @tbl-comorbid-count). Multimorbidity is therefore common, and a study of patients with COPD found that comorbidities were frequent and that several comorbidities raised the risk of death [@divo2012].
+
+```{r}
+#| label: fig-comorbid-count
+#| fig-cap: "**Number of the five conditions recorded for each hospital patient.** Unit: per cent of the hospital patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 5.5
+# Figure: Cardiometabolic-respiratory multimorbidity burden in COPD.
+# Reads A$comorbid_count (frozen bundle, loaded above). Numbers shown are written to outputs/tables/22_multimorbiditas.csv.
+d <- A$comorbid_count
+addXL("22_multimorbiditas", d)
+ggplot(d, aes(n_komorbid, pct, fill=n_komorbid)) +
+  geom_col(width=.65, show.legend=FALSE) +
+  geom_text(aes(label=sprintf("%.1f%%",pct)), vjust=-0.5, size=3.2, color=NAVY) +
+  scale_fill_manual(values=COLS6) +
+  scale_y_continuous(expand=expansion(c(0,.12))) +
+  labs(title="Cardiometabolic-respiratory multimorbidity burden in COPD",
+       subtitle="Number of 5 major comorbidities (HT, IHD, HF, DM, pneumonia) per patient",
+       x="Number of comorbidities", y="% of patients", caption=CAP) + th()
+```
+
+**The most frequent secondary diagnoses outside COPD are chronic kidney disease, essential hypertension and type 2 diabetes, and asthma is the fifth.** Codes N185, I10 and E119 appear on `r N$sdx1$text`, `r N$sdx2$text` and `r N$sdx3$text` claims, respectively. Code J459 for asthma appears on `r N$sdx_asthma$text` claims (@fig-top-sdx and @tbl-top-sdx). Asthma codes are not used to identify patients, so patients with both diagnoses remain in the cohort.
+
+```{r}
+#| label: fig-top-sdx
+#| fig-cap: "**Secondary diagnoses most often recorded on the hospital claims of the patients, outside J40 to J44.** Unit: claims of the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6.5
+# Figure: Top secondary diagnoses in COPD claims (ICD-10 code + name).
+# Reads A$top_sdx (frozen bundle, loaded above).
+d <- A$top_sdx |> mutate(n_claims=as.numeric(n_claims),
+  lab=ifelse(is.na(name), code, paste0(code, " - ", name))) |> head(12)
+ggplot(d, aes(reorder(lab,n_claims), n_claims, fill=n_claims)) +
+  geom_col(width=.72, show.legend=FALSE) +
+  scale_fill_gradient(low=TEAL, high=NAVY) +
+  scale_y_continuous(labels=fmt, breaks=seq(0,50000,25000), expand=expansion(c(0,.1))) + coord_flip() +
+  labs(title="Top secondary diagnoses in COPD claims (ICD-10 code + name)",
+       subtitle="Number of claims (sample) with secondary diagnosis outside J40-J44", x=NULL,
+       y="Claims (sample)", caption=CAP) + th()
+```
+
+## RQ5: How do the patients reach the hospital, and how close to home are the patients treated? {#sec-rq5}
+
+**The share of hospital claims with a referral link from primary care was `r N$ref18$text` in 2018, `r N$ref20$text` in 2020 and `r N$ref24$text` in 2024.** The referral field is empty in 2015 and 2016 and has links for almost no claims in 2017, so the series is read from 2018 (@fig-referral and @tbl-referral). For admissions, the referring-facility field names a hospital for `r N$ref_hosp$text`, a Puskesmas for `r N$ref_pusk$text`, a primary clinic for `r N$ref_clin$text` and a general practitioner for `r N$ref_gp$text`. The claims cannot show whether a hospital listed as the referrer indicates a transfer between hospitals or another arrangement, so the shares are read as recorded.
+
+```{r}
+#| label: fig-referral
+#| fig-cap: "**Hospital claims with a referral link from primary care, and the type of the referring facility for admissions.** Unit: per cent of the hospital claims of the year; claims of the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: FKRTL claims with FKTP referral trace.
+# Reads A$referral_rate_year, A$referrer_type (frozen bundle, loaded above).
+rr <- A$referral_rate_year
+rt <- A$referrer_type |> head(6)
+p1 <- ggplot(rr, aes(yr, pct_via_fktp)) + geom_line(color=TEAL, linewidth=1) + geom_point(color=NAVY, size=1.8) +
+  scale_y_continuous(limits=c(0,NA), expand=expansion(c(0,.1))) + yrx() +
+  ggplot2::labs(title="Referral link from primary care", x=NULL, y="% of claims", caption=NULL) + th(10)
+p2 <- ggplot(rt, aes(reorder(perujuk,raw), raw, fill=perujuk)) + geom_col(show.legend=FALSE, width=.65) +
+  scale_fill_manual(values=rep(COLS6,2)) + coord_flip() +
+  scale_y_continuous(labels=fmt, expand=expansion(c(0,.1))) +
+  ggplot2::labs(title="Referrer of admissions", x=NULL, y="Claims (sample)", caption=NULL) + th(10)
+p1 + p2
+
+```
+
+**Of the admissions with a known referring facility, `r N$ref_same$text` are referred within the district of residence, `r N$ref_cross$text` across districts within the province and `r N$ref_prov$text` across provinces.** Of patients' member records, `r N$mf_prov$text` show a registered facility in the province of residence and `r N$mf_kab$text` in the district of residence (@tbl-geo-ref). The pattern agrees with H5. The claims do not identify the hospital, so the analysis cannot determine home-to-hospital distance.
+
+```{r}
+#| label: tbl-geo-ref
+#| tbl-cap: "Referral geography and the district of the registered facility. Unit: per cent of the admissions with a known referring facility, and per cent of the member records of the patients."
+# Table: Referral geography and member-facility.
+# Reads A$mf_geo, A$referral_geo (frozen bundle, loaded above). Numbers shown are written to outputs/tables/25_geografi_rujukan.csv.
+rg <- A$referral_geo; mf <- A$mf_geo
+tt <- data.frame(
+  Indicator=c("Referral within same district/city","Referral across district/city (within province)",
+              "Referral across province","Member-facility same province","Member-facility same district/city"),
+  Value=c(sprintf("%.1f%%",100*rg$same_kab/rg$tot), sprintf("%.1f%%",100*rg$cross_kab/rg$tot),
+          sprintf("%.1f%%",100*rg$cross_prov/rg$tot), sprintf("%.1f%%",mf$same_prov),
+          sprintf("%.1f%%",mf$same_kab)))
+addXL("25_geografi_rujukan", tt)
+gt(tt) |> gfmt()  
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44; weighted by PSTV15 where a weighted share is shown.
+
+## RQ6: How much does JKN spend on the hospital care of the patients? {#sec-rq6}
+
+### Spending by year {#sec-rq6-year}
+
+**The verified amount of hospital claims fell from IDR `r N$cost19$text` billion in 2019 to IDR `r N$cost20$text` billion in 2020 and IDR `r N$cost21$text` billion in 2021, then rose to IDR `r N$cost24$text` billion in 2024.** The amount was IDR `r N$cost22$text` billion in 2022. The amount rose by `r N$cost_g23$text` in 2023 (IDR `r N$cost23$text` billion) and by a further `r N$cost_g24$text` in 2024. The 2024 amount was `r N$cost_g24_19$text` above the 2019 level (@fig-cost-year and @tbl-cost-year). Claims in the sample followed the same pattern (`r N$ncl21$text` in 2021 and `r N$ncl24$text` in 2024), and the weighted number of patients served in 2024 was `r N$ptfold$text` times the 2021 count. Two hypotheses may explain the low values from 2020 to 2022: care for patients with COVID-19 may have been financed through a separate government mechanism instead of regular claims, and routine hospital use fell during the pandemic. The rise since 2022 may reflect a combination of deferred care, larger membership (`r N$mem20$text` in 2020 and `r N$mem24$text` in 2024) and more patients diagnosed and served. The available data cannot separate the explanations.
+
+```{r}
+#| label: fig-cost-year
+#| fig-cap: "**Verified amount of hospital claims per year.** Unit: billion IDR (nominal, weighted); the shaded years are the pandemic years 2020 to 2022. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: Total COPD cost (FKL48, verified-paid) per year.
+# Reads A$cost_year (frozen bundle, loaded above). Numbers shown are written to outputs/tables/26_biaya_tahun.csv.
+d <- A$cost_year
+addXL("26_biaya_tahun", d)
+ymax <- max(d$total_bil_idr)
+ggplot(d, aes(yr, total_bil_idr)) +
+  annotate("rect", xmin=2019.5, xmax=2022.5, ymin=-Inf, ymax=Inf, fill=GREY, alpha=.12) +
+  geom_col(fill=NAVY, width=.7) +
+  geom_text(aes(label=sprintf("%.0f",total_bil_idr)), vjust=-0.5, size=2.9, color=NAVY) +
+  annotate("text", x=2021, y=ymax*1.16, label="2020-2022: COVID-19 pandemic", size=3.1, color=GREY) +
+  annotate("text", x=2023.5, y=ymax*1.16, label="2023-2024: sharp rise", size=3.1, color=NAVY, fontface="bold") +
+  scale_y_continuous(expand=expansion(c(0,.2))) + yrx() +
+  labs(title="Total COPD cost (FKL48, verified-paid) per year",
+       subtitle="Billion IDR, weighted; verified cost paid. Shaded: the COVID-19 pandemic years 2020-2022", x=NULL,
+       y="Billion IDR", caption=CAP) + th()
+```
+
+### What the spending buys and who carries the spending {#sec-rq6-what}
+
+**Admissions carry `r N$adm_amt_share$text` of the verified amount, and outpatient claims carry `r N$out_amt_share$text`.** The mean amount of an admission is IDR `r N$mean_adm$text` and the mean amount of an outpatient claim is IDR `r N$mean_out$text` (@fig-cost-setting and @tbl-cost-setting). The pattern agrees with H6. The package for other minor chronic diseases has the highest total amount, with `r N$cbg1_n$text` claims and IDR `r N$cbg1$text` billion, followed by the packages for mild, moderate and severe COPD (@fig-cbg-top and @tbl-cbg-top). The package for severe long-term mechanical ventilation without tracheostomy has a mean amount of IDR `r N$vent$text` per claim.
+
+```{r}
+#| label: fig-cost-setting
+#| fig-cap: "**Verified amount of hospital claims, by type of claim.** Unit: billion IDR (nominal, weighted); the ten years together. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 5.5
+# Figure: COPD cost by service category (FKL48).
+# Reads A$cost_setting (frozen bundle, loaded above). Numbers shown are written to outputs/tables/27_biaya_kategori.csv.
+d <- A$cost_setting
+addXL("27_biaya_kategori", d)
+ggplot(d, aes(reorder(kategori,total_bil_idr), total_bil_idr, fill=kategori)) +
+  geom_col(width=.6, show.legend=FALSE) +
+  geom_text(aes(label=sprintf("IDR %.0f billion",total_bil_idr)), hjust=-0.05, size=3, color=NAVY) +
+  scale_fill_manual(values=c(RED,NAVY,BLUE)) +
+  scale_y_continuous(expand=expansion(c(0,.4))) + coord_flip() +
+  labs(title="COPD cost by service category (FKL48)",
+       subtitle="Billion IDR, weighted; inpatient dominates cost", x=NULL,
+       y="Billion IDR", caption=CAP) + th()
+```
+
+```{r}
+#| label: fig-cbg-top
+#| fig-cap: "**The 12 INA-CBG package records with the highest verified amount.** Unit: billion IDR (nominal, weighted); the ten years together; records with the same English name are stacked in one bar. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6.5
+# Figure: 12 INA-CBG packages with highest total cost (COPD, FKL48).
+# Reads A$cbg_top (frozen bundle, loaded above).
+d <- A$cbg_top |> head(12) |> mutate(cbg=rc(str_to_title(cbg), display_map))
+ggplot(d, aes(reorder(cbg,total_bil_idr), total_bil_idr, fill=total_bil_idr)) +
+  geom_col(width=.72, show.legend=FALSE) +
+  scale_fill_gradient(low=TEAL, high=NAVY) +
+  scale_y_continuous(expand=expansion(c(0,.1))) + coord_flip() +
+  labs(title="12 INA-CBG packages with highest total cost (COPD, FKL48)",
+       subtitle="Billion IDR, weighted", x=NULL, y="Billion IDR", caption=CAP) +
+  th() + theme(axis.text.y=element_text(size=8))
+```
+
+**The costliest 10% of the patients carry `r N$par10$text` of the verified amount, and the costliest 1% carry `r N$par1$text`.** The costliest 5% account for `r N$par5$text` and the costliest 20% for `r N$par20$text` (@fig-pareto and @tbl-pareto). The pattern agrees with H6. The ranking uses patient totals across claims. The care setting of the costliest patients is not shown.
+
+```{r}
+#| label: fig-pareto
+#| fig-cap: "**Concentration of the verified amount among the costliest patients.** Unit: per cent of the total verified amount carried by the top share of the patients; the ten years together. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 5.5
+# Figure: COPD cost concentration (Pareto).
+# Reads A$pareto (frozen bundle, loaded above). Numbers shown are written to outputs/tables/29_pareto_biaya.csv.
+d <- A$pareto
+addXL("29_pareto_biaya", d)
+ggplot(d, aes(factor(top_pct), spend_share)) +
+  geom_col(fill=PURPLE, width=.6) +
+  geom_text(aes(label=sprintf("%.1f%%",spend_share)), vjust=-0.5, size=3.4, color=NAVY) +
+  scale_y_continuous(expand=expansion(c(0,.12)), limits=c(0,NA)) +
+  labs(title="COPD cost concentration (Pareto)",
+       subtitle="Share of total cost accounted for by the most expensive patients (top %)",
+       x="Top % of patients (by cost)", y="Share of total cost (%)", caption=CAP) + th()
+```
+
+## RQ7: Are the patients served equally across segments and provinces? {#sec-rq7}
+
+**The cumulative rate of patients served is `r N$seg_nonw$text` per 1,000 members among non-workers and `r N$seg_ppbu$text` among self-paying members, against `r N$seg_ppu$text` among salaried members, `r N$seg_apbn$text` in the subsidised segment of the national budget and `r N$seg_apbd$text` in the subsidised segment of regional budgets.** The rate among non-workers is `r N$seg_ratio$text` times the rate in the subsidised segment of regional budgets (@fig-ses and @tbl-ses). For the subsidised segments, the representation index is `r N$ri_apbn$text` for the national budget and `r N$ri_apbd$text` for regional budgets, against `r N$ri_nonw$text` for non-workers (@tbl-repr). The pattern agrees with H7 and is in the direction of the inverse care law [@hart1971]. The claims contain no measure of need, so the data cannot show whether subsidised members need more care and receive less.
+
+```{r}
+#| label: fig-ses
+#| fig-cap: "**Cumulative rate of patients served, by membership segment.** Unit: patients of the ten years per 1,000 members of the segment (a cumulative rate, not the rate of one year). Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: COPD served rate per 1,000 by membership segment.
+# Reads A$ses_gradient (frozen bundle, loaded above). Numbers shown are written to outputs/tables/30_ekuitas_segmen.csv.
+d <- A$ses_gradient
+addXL("30_ekuitas_segmen", d)
+ggplot(d, aes(reorder(segmen,rate_per1000), rate_per1000, fill=pbi)) +
+  geom_col(width=.65) +
+  geom_text(aes(label=sprintf("%.1f",rate_per1000)), hjust=-0.12, size=3.2, color=NAVY) +
+  scale_fill_manual(values=c("PBI (subsidised)"=AMBER,"Non-PBI"=NAVY), name=NULL) +
+  scale_y_continuous(expand=expansion(c(0,.15)), limits=c(0,NA)) + coord_flip() +
+  labs(title="COPD served rate per 1,000 by membership segment",
+       subtitle="Served patients divided by population of that segment; gradient indicates access, not true burden",
+       x=NULL, y="Per 1,000 segment members", caption=CAP) + th() + guides(fill=guide_legend(nrow=1))
+```
+
+```{r}
+#| label: tbl-repr
+#| tbl-cap: "Representation index of the patients against the JKN members. Unit: weighted per cent of the patients and of the members, and the ratio of the two."
+# Table: Representation index of COPD patients vs general population.
+# Reads A$repr_index (frozen bundle, loaded above). Numbers shown are written to outputs/tables/33_indeks_representasi.csv.
+tt <- A$repr_index |> filter(!is.na(repr)) |>
+  transmute(Characteristic=char, Level=level, `COPD (%)`=sprintf("%.1f",Overall),
+            `General population (%)`=sprintf("%.1f",GeneralPop), `Representation index`=sprintf("%.2f",repr))
+addXL("33_indeks_representasi", A$repr_index)
+gt(tt) |> gfmt()  
+```
+
+*Note.* An index above 1 means the group makes up a larger share of patients than of members. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**The cumulative rate by island is highest in Sumatra (`r N$isl_sum$text` per 100,000 members) and lowest in Maluku and Papua (`r N$isl_mal$text`).** Rates are `r N$isl_java$text` in Java, `r N$isl_sul$text` in Sulawesi, `r N$isl_bali$text` in Bali and Nusa Tenggara and `r N$isl_kal$text` in Kalimantan (@fig-sr-island). The rate varies `r N$prov_fold$text`-fold across provinces, from `r N$prov_min$text` in Papua to `r N$prov_max$text` in Aceh, and the national cumulative rate is `r N$cum_rate$text` (@fig-copd-map and @tbl-sr-prov). The pattern agrees with H7. The rate reflects diagnosis, access and disease burden. Claims cannot separate the three factors.
+
+```{r}
+#| label: fig-sr-island
+#| fig-cap: "**Cumulative rate of patients served, by island.** Unit: patients of the ten years per 100,000 members of the island (a cumulative rate, not the rate of one year). Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-height: 6
+# Figure: COPD served rate per 100,000 members by island.
+# Reads A$served_rate_island (frozen bundle, loaded above). Numbers shown are written to outputs/tables/31_served_rate_pulau.csv.
+d <- A$served_rate_island
+addXL("31_served_rate_pulau", d)
+ggplot(d, aes(reorder(island,rate_per100k), rate_per100k, fill=island)) +
+  geom_col(width=.65, show.legend=FALSE) +
+  geom_text(aes(label=sprintf("%.0f",rate_per100k)), hjust=-0.12, size=3.2, color=NAVY) +
+  scale_fill_manual(values=rep(COLS6,2)) +
+  scale_y_continuous(expand=expansion(c(0,.15)), limits=c(0,NA)) + coord_flip() +
+  labs(title="COPD served rate per 100,000 members by island",
+       subtitle="Geographic variation reflects access and diagnosis, not only disease burden",
+       x=NULL, y="Per 100,000 members", caption=CAP) + th()
+```
+
+```{r}
+#| label: fig-copd-map
+#| fig-cap: "**Cumulative rate of patients served, by province.** Unit: patients of the ten years per 100,000 members of the province (a cumulative rate, not the rate of one year). Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44, asthma excluded; weighted by PSTV15, the national projection of JKN members."
+#| fig-width: 12
+#| fig-height: 5
+# Figure: COPD served rate per 100,000 JKN members by province.
+# Reads A$served_rate_prov (frozen bundle, loaded above).
+source("R/arc_map.R")
+mp <- A$served_rate_prov |> dplyr::filter(!grepl("diketahui|unknown", prov_name, ignore.case=TRUE))
+.m <- arc_map(mp, region="prov_name", value="rate_per100k", level="province",
+              legend="per 100,000", palette="burden", collapse_papua=TRUE, write=FALSE)
+.m$plot + labs(title="COPD served rate per 100,000 JKN members by province",
+               subtitle="Served COPD patients (weighted) per 100,000 regular member population, by province",
+               caption=CAP)
+```
+
+```{r}
+#| label: tbl-sr-prov
+#| tbl-cap: "The 15 provinces with the highest cumulative rate of patients served. Unit: weighted patients of the ten years, and patients per 100,000 members."
+# Table: Served rate per 100k (top 15 provinces).
+# Reads A$served_rate_prov (frozen bundle, loaded above). Numbers shown are written to outputs/tables/32_served_rate_provinsi.csv.
+tt <- A$served_rate_prov |> head(15) |> transmute(Province=prov_name, Island=island,
+  `Served`=fmt(copd_wt), `Per 100,000`=sprintf("%.0f",rate_per100k))
+addXL("32_served_rate_provinsi", A$served_rate_prov)
+gt(tt) |> gfmt()  
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients with an ICD-10 code J40 to J44; weighted by PSTV15, the national projection of JKN members.
+
+## RQ8: How does the pattern compare with smoking in the community? {#sec-rq8}
+
+**Smoking among adults is common and concentrated in men.** In SKI 2023, `r N$smk23$text` of adults aged 15 years or more reported smoking (`r N$smk23_m$text` of men and `r N$smk23_f$text` of women). The survey of 2018 found `r N$smk18$text`, with `r N$smk18_m$text` of men and `r N$smk18_f$text` of women, and `r N$smk23_n$text` million adults smoked in 2023 (@fig-risk-triangulation and @tbl-risk-sex). The pattern agrees with H8. Men make up `r N$male$text` of patients, a far weaker male predominance than in community smoking, so the claims do not mirror community smoking by sex.
+
+```{r}
+#| label: fig-risk-triangulation
+#| fig-cap: "**Current smoking among adults in the community.** Unit: per cent of adults aged 15 years or more (weighted) and millions of smokers. Source: Riskesdas 2018 and Survei Kesehatan Indonesia 2023, harmonised source columns; ARC analysis."
+#| fig-height: 6
+# Figure: Prevalence of active adult smoking in the community (COPD risk factor).
+# Reads the objects defined in the chunks above. Numbers shown are written to outputs/tables/35_merokok_nasional.csv.
+r18 <- RK$r2018; r23 <- RK$r2023
+d <- data.frame(Year=c("Riskesdas 2018","SKI 2023"),
+  prev=c(r18$prev_all, r23$prev_all),
+  smokers=c(r18$n_smokers, r23$n_smokers))
+addXL("35_merokok_nasional", d)
+ggplot(d, aes(Year, prev, fill=Year)) +
+  geom_col(width=.55, show.legend=FALSE) +
+  geom_text(aes(label=sprintf("%.1f%%\n(%s million smokers)",prev, fmt(smokers/1e6))), vjust=-0.3, size=3.2, color=NAVY) +
+  scale_fill_manual(values=c(AMBER,RED)) +
+  scale_y_continuous(expand=expansion(c(0,.2)), limits=c(0,NA)) +
+  labs(title="Prevalence of active adult smoking in the community (COPD risk factor)",
+       subtitle="Active smokers >=15 years, weighted; source Riskesdas 2018 and SKI 2023",
+       x=NULL, y="Prevalence of active smoking (%)", caption="Source: ARC AMALGAM harmonized Riskesdas 2018 + SKI 2023") + th()
+```
+
+```{r}
+#| label: tbl-risk-sex
+#| tbl-cap: "Current smoking among adults, by sex. Unit: weighted per cent of adults aged 15 years or more."
+# Table: Smoking prevalence by sex.
+# Reads the objects defined in the chunks above. Numbers shown are written to outputs/tables/37_merokok_seks.csv.
+addXL("37_merokok_seks", bind_rows(r18$sex |> mutate(Year=2018), r23$sex |> mutate(Year=2023)))
+tt <- bind_rows(
+  r18$sex |> transmute(Year="2018", `Sex`=sex, Prevalence=sprintf("%.1f%%",prev)),
+  r23$sex |> transmute(Year="2023", `Sex`=sex, Prevalence=sprintf("%.1f%%",prev)))
+gt(tt) |> gfmt()  
+```
+
+*Source:* Riskesdas 2018 and Survei Kesehatan Indonesia 2023, harmonised source columns; adults aged 15 years or more, weighted.
+
+**Smoking is more common in rural areas than in cities, and the provinces with the highest smoking are not the provinces with the highest rate of patients served.** SKI 2023 found smoking among `r N$smk23_rural$text` of adults in districts against `r N$smk23_urban$text` in cities (@tbl-risk-urb). The three provinces with the highest smoking prevalence in SKI 2023 were West Java (`r N$smk_p1$text`), West Nusa Tenggara (`r N$smk_p2$text`) and South Papua (`r N$smk_p3$text`) (@fig-risk-prov and @tbl-risk-prov). Across `r N$n_provs$text` provinces, the ecological rank correlation between the rate of patients served and smoking prevalence is `r N$rho23$text` (p = `r N$p23$text`) for SKI 2023 and `r N$rho18$text` for Riskesdas 2018 (@fig-geo-smoking). The pattern agrees with H8. Current smoking reflects exposure over decades, whereas the rate of patients served reflects diagnosis and care in 2015 to 2024, so smoking may contribute to the national burden without distinguishing provinces in the claims.
+
+```{r}
+#| label: fig-risk-prov
+#| fig-cap: "**The 12 provinces with the highest smoking among adults in 2023.** Unit: per cent of adults aged 15 years or more (weighted). Source: Survei Kesehatan Indonesia 2023, harmonised source columns; ARC analysis."
+#| fig-height: 7
+# Figure: 12 provinces with highest smoking prevalence (SKI 2023).
+# Reads the objects defined in the chunks above.
+dp <- r23$prov |> head(12)
+ggplot(dp, aes(reorder(prov, prev), prev, fill=prev)) +
+  geom_col(width=.72, show.legend=FALSE) +
+  geom_text(aes(label=sprintf("%.1f%%",prev)), hjust=-0.12, size=3, color=NAVY) +
+  scale_fill_gradient(low=AMBER, high=RED) +
+  scale_y_continuous(expand=expansion(c(0,.12)), limits=c(0,NA)) + coord_flip() +
+  labs(title="12 provinces with highest smoking prevalence (SKI 2023)",
+       subtitle="COPD risk factor burden upstream; these provinces face future COPD pressure",
+       x=NULL, y="Prevalence of active smoking (%)",
+       caption="Source: SKI 2023 (ARC AMALGAM), adults >=15 yrs, weighted") + th()
+```
+
+```{r}
+#| label: tbl-risk-urb
+#| tbl-cap: "Current smoking among adults in cities and in districts. Unit: weighted per cent of adults aged 15 years or more."
+# Table: Smoking prevalence in urban versus rural areas.
+# Reads RK$r2018, RK$r2023 (built by R/03_community.R). Numbers shown are written to outputs/tables/39_merokok_urban.csv.
+tt <- bind_rows(
+  r18$urb |> transmute(Year = "2018", Area = urb, Prevalence = sprintf("%.1f%%", prev), `Respondents (sample)` = fmt(n_raw)),
+  r23$urb |> transmute(Year = "2023", Area = urb, Prevalence = sprintf("%.1f%%", prev), `Respondents (sample)` = fmt(n_raw))
+)
+addXL("39_merokok_urban", tt)
+sx23 <- r23$sex
+sx18 <- r18$sex
+ur23 <- r23$urb
+gt(tt) |> gfmt()  
+```
+
+*Source:* Riskesdas 2018 and Survei Kesehatan Indonesia 2023, harmonised source columns; urban means a city and rural means a district.
+
+```{r}
+#| label: fig-geo-smoking
+#| fig-cap: "**Cumulative rate of patients served and smoking among adults, by province.** Unit: patients of the ten years per 100,000 members, and per cent of adults smoking in 2023; Papua and Papua Barat are left out. A comparison of provinces, not of persons. Source: BPJS Kesehatan Sample Data 2015-2024 (PSTV15-weighted) and Survei Kesehatan Indonesia 2023; ARC analysis."
+#| fig-height: 6
+# Figure: Served COPD rate and community smoking prevalence, by province.
+# Reads A$served_rate_prov and RK$r2023$prov, RK$r2018$prov (SKI 2023, Riskesdas 2018). Numbers shown are written to outputs/tables/40_geo_vs_smoking.csv.
+# Name differences between the two sources are aligned; Papua and Papua Barat are left out because the four new Papua
+# provinces split the region in the surveys but not in the claims table.
+alias <- c("DI Yogyakarta" = "Daerah Istimewa Yogyakarta", "Kep. Bangka Belitung" = "Kepulauan Bangka Belitung", "Riau Islands" = "Kepulauan Riau")
+sr <- A$served_rate_prov |>
+  filter(!prov_name %in% c("Unknown", "Papua", "Papua Barat")) |>
+  mutate(prov_key = rc(prov_name, alias))
+gs <- sr |> inner_join(RK$r2023$prov |> select(prov, smoking_2023 = prev), by = c("prov_key" = "prov"))
+gs <- gs |> inner_join(RK$r2018$prov |> select(prov, smoking_2018 = prev), by = c("prov_key" = "prov"))
+ct23 <- cor.test(gs$rate_per100k, gs$smoking_2023, method = "spearman", exact = FALSE)
+ct18 <- cor.test(gs$rate_per100k, gs$smoking_2018, method = "spearman", exact = FALSE)
+addXL("40_geo_vs_smoking", gs |> select(prov_name, copd_served_per100k = rate_per100k, smoking_2018, smoking_2023))
+ggplot(gs, aes(smoking_2023, rate_per100k)) +
+  geom_point(color = NAVY, size = 2.4) +
+  ggrepel::geom_text_repel(aes(label = prov_name), size = 2.8, color = GREY, max.overlaps = 8, min.segment.length = 0.2) +
+  scale_y_continuous(labels = fmt, limits = c(0, NA), expand = expansion(c(0, .08))) +
+  labs(
+    title = "Served COPD rate and community smoking prevalence, by province",
+    subtitle = sprintf("%d provinces; Spearman rank correlation %.2f (p = %.2f); a comparison of provinces, not of persons", nrow(gs), unname(ct23$estimate), ct23$p.value),
+    x = "Adult current smoking, SKI 2023 (%)", y = "Served COPD patients per 100,000 JKN members",
+    caption = "Source: BPJS Kesehatan Sample Data 2015-2024 (served rate, PSTV15-weighted); ARC harmonised SKI 2023 (smoking, adults >=15 yrs, weighted)"
+  ) + th()
+```
+
+**Three explanations of the provincial pattern are hypotheses, and the available data can examine only one.** First, a low rate of patients served may reflect COPD that was missed or not recorded, because lung function testing is rare, and the claims cannot measure the cases that were never recorded [@diab2018]. Second, smoking is high in every province (`r N$smk_min$text` to `r N$smk_max$text` among the compared provinces in 2023), and the provinces with the highest smoking are not those with the highest rates, so smoking does not account for the spread. Third, ambient and household air pollution, including pollution from indoor cooking fuel, are recognised risk factors for COPD [@salvi2009; @safiri2022]. The data lack provincial measures of air quality or household fuel, so the analysis does not examine the explanation.
